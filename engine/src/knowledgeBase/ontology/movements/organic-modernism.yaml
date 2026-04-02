@@ -1,0 +1,41 @@
+id: organic-modernism
+name: Organic Modernism
+category: movement
+era: "2010s–present"
+description: >
+  Organic modernism brings nature into the digital. It replaces the hard edges and rigid
+  grids of traditional modernism with flowing curves, biomorphic shapes, and gradients that
+  evoke natural phenomena — auroras, water, cellular structures. The result feels alive
+  in a way that rectilinear design cannot.
+firstPrinciples:
+  - "Nature is the design system. Curves, gradients, and forms drawn from biology feel inherently right to humans."
+  - "Softness is not weakness. Rounded forms and gentle transitions communicate approachability without sacrificing sophistication."
+  - "Color flows rather than stops. Gradients mimic natural light — dawn, ocean depth, atmospheric haze."
+  - "Movement is organic, not mechanical. Animations follow natural easing — spring physics, not linear interpolation."
+  - "Imperfect geometry. Shapes that deviate from mathematical precision feel more alive."
+visualSignals:
+  - "Blob shapes and biomorphic forms as containers, backgrounds, or decorative elements"
+  - "Multi-stop gradients inspired by natural light: sunrise, ocean, aurora borealis"
+  - "Large border-radius values creating pill shapes and soft rectangles"
+  - "Fluid typography that scales continuously rather than snapping to breakpoints"
+  - "Layered translucent shapes creating depth through overlap"
+  - "Nature photography integrated as design element, not just content"
+  - "Spring-based animations with overshoot and settle"
+contrasts:
+  de-stijl: "De Stijl bans curves as subjective; organic modernism treats curves as essential truth"
+  brutalism: "Brutalism exposes hard edges; organic modernism softens everything it touches"
+  swiss-modernism: "Swiss Modernism trusts the right angle; organic modernism trusts the curve"
+  flat-design: "Flat design avoids depth; organic modernism creates depth through layered translucency"
+neverDoes:
+  - "Never uses sharp 90-degree corners without softening — the vocabulary is inherently rounded"
+  - "Never employs rigid, mechanical animations — motion must feel physics-based and natural"
+  - "Never uses flat, uniform color blocks — gradients and translucency are the native materials"
+  - "Never creates hostile or confrontational interfaces — the philosophy is approachability"
+tags:
+  - biomorphic
+  - gradients
+  - curves
+  - nature
+  - soft
+  - fluid
+  - approachable

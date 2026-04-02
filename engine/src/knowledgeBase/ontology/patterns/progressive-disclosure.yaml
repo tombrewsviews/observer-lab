@@ -1,0 +1,33 @@
+id: progressive-disclosure
+name: Progressive Disclosure
+category: pattern
+description: >
+  Progressive disclosure shows users only what they need at each moment, revealing complexity
+  on demand rather than presenting everything upfront. It is the design equivalent of a
+  good conversation — sharing information in the right order, at the right depth, based on
+  signals from the listener.
+designRationale: >
+  Humans have limited working memory and attention. Showing everything at once forces users
+  to filter noise to find signal. Progressive disclosure respects cognitive limits by
+  front-loading the most common actions and hiding the rest behind intentional affordances.
+  It is not about hiding complexity — it is about sequencing it.
+aliases:
+  - "layered interface"
+  - "reveal on demand"
+  - "staged complexity"
+  - "information hiding"
+useCases:
+  - "Settings panels where 80% of users need 20% of options — show defaults, offer 'Advanced' for the rest"
+  - "Onboarding flows that introduce features gradually rather than overwhelming with a feature tour"
+  - "Form design where conditional fields appear based on previous answers"
+  - "Navigation that expands from top-level categories to subcategories on interaction"
+  - "Error messages that offer a summary first, with 'Show details' for technical specifics"
+relatedPatterns:
+  - hub-and-spoke
+  - content-first-hierarchy
+tags:
+  - information-architecture
+  - cognitive-load
+  - interaction
+  - accessibility
+  - ux

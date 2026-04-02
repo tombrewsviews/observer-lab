@@ -1,0 +1,38 @@
+id: minimalism
+name: Minimalism
+category: movement
+era: "1960s–present"
+description: >
+  Minimalism is not the absence of things — it is the presence of exactly the right things.
+  Every element must earn its place through function, meaning, or irreplaceable contribution
+  to the whole. What remains after reduction is not less; it is essence.
+firstPrinciples:
+  - "Every element must justify its existence. If you can remove it without loss, it was never needed."
+  - "Whitespace is not empty — it is the silence that gives the note its meaning."
+  - "Complexity is moved, not eliminated. Minimalism pushes complexity into the system, not the surface."
+  - "Restraint requires mastery. It is harder to say something with less than to say everything with more."
+  - "Simplicity is the result of the process, not the starting point."
+visualSignals:
+  - "Generous whitespace that feels confident, not sparse"
+  - "Limited color palette — often monochromatic with one purposeful accent"
+  - "Typography as the primary visual element, with size and weight doing the work of decoration"
+  - "Single-column layouts or highly constrained grid systems"
+  - "Absence of borders, dividers, and visual separators — spatial relationships define grouping"
+  - "Micro-interactions that are felt rather than seen"
+contrasts:
+  maximalism: "Minimalism argues every element must earn its place; maximalism argues the accumulation of elements creates meaning that no single element could"
+  brutalism: "Minimalism reduces for elegance; brutalism reduces for confrontation"
+  art-deco: "Minimalism strips ornament away; Art Deco considers ornament essential vocabulary"
+  swiss-modernism: "Swiss Modernism is minimalism with a grid ideology; minimalism is broader, applying reduction as universal principle"
+neverDoes:
+  - "Never adds visual elements 'just in case' — uncertainty about whether something is needed means it isn't"
+  - "Never uses lorem ipsum or placeholder content — minimalism demands real content because the content IS the design"
+  - "Never confuses minimalism with emptiness — a minimal design that feels hollow has failed"
+  - "Never applies minimalism only to visuals while ignoring interaction complexity — a minimal surface on a confusing system is dishonest"
+tags:
+  - reduction
+  - essence
+  - whitespace
+  - restraint
+  - elegance
+  - clarity

@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+out/
+dist/
+*.tgz
+
+# Electron Builder
+build/
+release/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# VLM model cache
+models/
+*.gguf
+
+# KuzuDB databases
+*.db/
+observer-graph.db/
+
+# Training artifacts (large, generated)
+training/
+adapters/
+benchmarks/
+training-export/
+training-output/
+
+# System
+.DS_Store
+*.swp
+*.swo
+
+# Debug
+.debug/

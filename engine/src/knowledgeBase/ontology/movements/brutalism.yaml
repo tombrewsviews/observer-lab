@@ -1,0 +1,39 @@
+id: brutalism
+name: Web Brutalism
+category: movement
+era: "2014–present"
+description: >
+  Web brutalism is the refusal to make the internet comfortable. It exposes the raw material
+  of the web — HTML, system fonts, default styling — not out of laziness but as a deliberate
+  confrontation with the polished sameness of contemporary design.
+firstPrinciples:
+  - "Honesty of material. The web is a document medium; stop pretending it's a glossy magazine."
+  - "Function is the aesthetic. If it works, it's beautiful. If it's beautiful but doesn't work, it's a lie."
+  - "Confrontation over comfort. Design should provoke engagement, not passive consumption."
+  - "Reject borrowed credibility. No stock photos, no generic illustrations, no design system crutches."
+  - "Performance as ideology. A page that loads instantly on any device is more 'designed' than a 4MB hero image."
+visualSignals:
+  - "System fonts (Times New Roman, Courier, Georgia, system-ui) used without apology"
+  - "Default link styling — blue and underlined — as a principled choice"
+  - "Monospaced type for body text, signaling rawness and transparency"
+  - "Black and white with no gradients, or deliberately clashing colors"
+  - "Visible borders, outlines, and structural elements that reveal the page's anatomy"
+  - "Dense text-heavy layouts that reward reading over scanning"
+  - "No hero images, no carousels, no parallax scrolling"
+contrasts:
+  swiss-modernism: "Swiss Modernism refines the grid to invisible perfection; brutalism makes the structure aggressively visible"
+  minimalism: "Minimalism removes to achieve elegance; brutalism removes to achieve honesty"
+  flat-design: "Flat design is corporate friendliness without texture; brutalism is confrontational clarity without compromise"
+  organic-modernism: "Organic modernism softens digital interfaces; brutalism refuses to soften anything"
+neverDoes:
+  - "Never uses smooth animations or transitions — movement implies effort spent on polish rather than substance"
+  - "Never employs hero images with overlay text — that's advertising, not communication"
+  - "Never hides content behind progressive disclosure for aesthetic reasons — brutalism trusts the reader"
+  - "Never uses rounded corners or soft shadows — these are apologies for being digital"
+tags:
+  - raw
+  - honest
+  - confrontational
+  - performance
+  - anti-decoration
+  - web-native

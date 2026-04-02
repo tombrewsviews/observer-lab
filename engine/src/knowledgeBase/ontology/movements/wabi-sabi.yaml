@@ -1,0 +1,40 @@
+id: wabi-sabi
+name: Wabi-Sabi
+category: movement
+era: "15th century–present"
+description: >
+  Wabi-sabi finds beauty in imperfection, impermanence, and incompleteness. In digital design,
+  it resists the machine's tendency toward pixel-perfect uniformity and instead embraces
+  asymmetry, texture, and the quiet dignity of things that are worn, aged, or deliberately unfinished.
+firstPrinciples:
+  - "Imperfection is not failure — it is evidence of authenticity. A slightly uneven edge proves a human was here."
+  - "Incompleteness invites participation. What is left unsaid or unshown engages the viewer's imagination."
+  - "Simplicity is not minimalism. Wabi-sabi simplicity comes from acceptance, not reduction."
+  - "Transience is beautiful. Design that acknowledges impermanence feels more honest than design that pretends to be eternal."
+  - "Nature is the teacher. Organic irregularity, weathered textures, and muted tones reflect the real world."
+visualSignals:
+  - "Muted, desaturated earth tones: moss, clay, stone, fog, bark"
+  - "Rough textures: paper grain, concrete surfaces, handmade brush strokes"
+  - "Asymmetric layouts that feel settled rather than composed"
+  - "Generous negative space that feels like silence, not emptiness"
+  - "Hand-drawn or imperfect typographic elements"
+  - "Subtle, almost invisible transitions and animations"
+  - "Photography with natural light, shallow depth of field, and unstaged composition"
+contrasts:
+  swiss-modernism: "Swiss Modernism pursues mathematical perfection; wabi-sabi finds beauty where perfection breaks down"
+  art-deco: "Art Deco is precision and glamour; wabi-sabi is irregularity and humility"
+  maximalism: "Maximalism fills every space; wabi-sabi honors emptiness"
+  flat-design: "Flat design is clean and uniform; wabi-sabi is textured and irregular"
+neverDoes:
+  - "Never pursues pixel-perfection — the goal is resonance, not precision"
+  - "Never uses bright, saturated colors — restraint in color reflects restraint in spirit"
+  - "Never fills every space — silence and emptiness are essential vocabulary"
+  - "Never produces slick, polished surfaces — polish denies the passage of time and the mark of the maker"
+tags:
+  - imperfection
+  - texture
+  - asymmetry
+  - organic
+  - japanese
+  - contemplative
+  - humble

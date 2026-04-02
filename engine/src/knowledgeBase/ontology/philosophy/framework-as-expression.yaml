@@ -1,0 +1,26 @@
+id: framework-as-expression
+name: Framework as Expression
+category: philosophy
+description: >
+  The choice of frontend framework is not a technical decision — it is a design decision.
+  Frameworks encode opinions about how interfaces should behave, how state should flow,
+  and how users should experience transitions. Choosing a framework is choosing a design
+  language, whether the team recognizes it or not.
+principle: >
+  Every framework makes certain design patterns effortless and others painful. The framework
+  you choose will shape what your team builds, because teams follow the path of least resistance.
+  Choose the framework whose path of least resistance leads to the experience you want.
+technicalImplications:
+  - "React's component model encourages composition and encapsulation, making it natural for design-system-driven interfaces where reusable components are the primary vocabulary. The tradeoff: React's re-rendering model makes performant animation harder without reaching for external libraries."
+  - "Svelte's compile-time approach makes transitions and animations first-class citizens. A team that values motion design will find Svelte's transition directives remove the friction that causes other teams to skip animation entirely."
+  - "Astro and similar island-architecture frameworks encode a content-first philosophy. By defaulting to zero JavaScript, they force teams to justify every interactive element — which naturally produces more restrained, content-focused designs."
+  - "Next.js and Nuxt encode an opinion about page transitions: they are router-level concerns. This makes full-page transitions straightforward but component-level orchestrated animations harder. The framework's opinion shapes whether your site feels like pages or like a continuous experience."
+  - "CSS-in-JS vs. utility-first CSS (Tailwind) is a design philosophy choice: CSS-in-JS co-locates style with behavior, encouraging component-level design thinking. Tailwind co-locates style with markup, encouraging visual-first design thinking. Neither is wrong — they produce different design cultures."
+  - "Static site generators (Hugo, Eleventy, Jekyll) encode a brutalist philosophy: content is documents, markup is structure, and the web is a reading medium. Teams using SSGs naturally gravitate toward typography-driven, content-first design."
+tags:
+  - frameworks
+  - philosophy
+  - tooling
+  - architecture
+  - design-values
+  - craft

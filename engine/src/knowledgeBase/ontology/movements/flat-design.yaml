@@ -1,0 +1,41 @@
+id: flat-design
+name: Flat Design
+category: movement
+era: "2012–present"
+description: >
+  Flat design emerged as the antidote to skeuomorphism — the realization that digital interfaces
+  don't need to mimic leather, wood, and felt to be usable. It trades depth illusion for bold color,
+  sharp typographic hierarchy, and crisp geometric iconography. At its best, it is clarity distilled.
+  At its worst, it is sterility mistaken for sophistication.
+firstPrinciples:
+  - "No fake depth. Shadows, bevels, and textures that simulate physical materials are dishonest in a flat medium."
+  - "Color does the heavy lifting. Without depth cues, bold and contrasting color creates hierarchy and focus."
+  - "Typography is the primary navigation tool. Size, weight, and spacing guide the eye, not decorative frames."
+  - "Icons are geometric and symbolic, never illustrative. They communicate through abstraction."
+  - "Content is the interface. The design recedes so content can advance."
+visualSignals:
+  - "Bold, flat color blocks with no gradients, shadows, or textures"
+  - "Geometric sans-serif typography with clear size hierarchy"
+  - "Simple, outline or filled iconography — uniform stroke weight, grid-aligned"
+  - "Sharp edges with no border-radius or minimal, consistent rounding"
+  - "High-contrast combinations: white on bright color, dark on light"
+  - "Card-based layouts using color or subtle borders for separation"
+  - "Generous padding and clean spatial rhythm"
+contrasts:
+  brutalism: "Brutalism is flat by ideology; flat design is flat by aesthetic preference"
+  organic-modernism: "Organic modernism reintroduces curves and depth; flat design maintains strict planarity"
+  art-deco: "Art Deco uses depth, ornament, and metallic illusion; flat design rejects all three"
+  swiss-modernism: "Swiss Modernism and flat design share DNA, but flat design often lacks the typographic rigor"
+neverDoes:
+  - "Never uses drop shadows, bevels, or embossing — these simulate a physicality the medium doesn't have"
+  - "Never employs skeuomorphic textures — leather, paper, wood grain are from another era"
+  - "Never relies on gradients for primary visual interest — color should be bold and singular"
+  - "Never sacrifices clarity for aesthetics — if flat styling makes affordances ambiguous, the approach has failed"
+tags:
+  - post-skeuomorphic
+  - bold-color
+  - geometric
+  - clean
+  - sharp
+  - modern
+  - digital-native

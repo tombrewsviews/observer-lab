@@ -1,0 +1,16 @@
+[
+  {
+    "windowId": "w_001",
+    "cursorElementAssociations": [{"element": "nav-logo", "hoverCount": 1}],
+    "scrollAnimationCorrelations": [{"scrollY": 0, "animation": "parallax-hero"}],
+    "interactionResponseTimings": [],
+    "networkLoadingPatterns": [{"resource": "hero.webp", "durationMs": 120}]
+  },
+  {
+    "windowId": "w_004",
+    "cursorElementAssociations": [{"element": "card-3", "hoverCount": 2}],
+    "scrollAnimationCorrelations": [{"scrollY": 800, "animation": "stagger-fade"}],
+    "interactionResponseTimings": [{"action": "click", "responseMs": 50}],
+    "networkLoadingPatterns": []
+  }
+]

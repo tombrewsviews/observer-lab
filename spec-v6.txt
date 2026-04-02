@@ -1,0 +1,1130 @@
+# Observer Lab — v4 Implementation Plan
+
+**Purpose:** Complete implementation roadmap from observation to trained model, incorporating timeline-based observation, knowledge base enrichment, contrastive learning, implementation reasoning, multi-format training, and autonomous optimization.
+**Supersedes:** v3 Implementation Plan (March 2026)
+**Codebase:** `website-scraper` Electron app on `observer` branch + `engine/` CLI package
+**Date:** March 2026
+
+---
+
+## Strategic Assessment
+
+### What the framework is trying to achieve
+
+The system exists for one outcome: **produce fine-tuned models that outperform base models on aesthetic perception and design generation tasks, trained exclusively on copyright-clean observation data.** The v4 plan sharpens the method: the human provides one layer (narration), the system generates everything else, and autoresearch optimizes the training autonomously.
+
+The second question remains: **Is the observation-description approach a missing capability, or just a more expensive way to get the same result?** Benchmarks are the experiment itself.
+
+### What exists today
+
+**Built and working:**
+- 5-step scraper pipeline: Whisper transcription + FFmpeg frames + Chrome extension events → timeline assembly → VLM analysis (Qwen2.5-VL-32B-4bit) → alignment engine → catalog compilation
+- 17-rule anti-pattern detector, Ramachandran neuroaesthetic framework, 11-class aesthetic direction classifier, 14-entry absence taxonomy
+- Chrome extension browser event capture (animation, intersection, performance, resource)
+- Event-boundary frame extraction, frame deduplication, crash-recoverable batch processing
+- Engine CLI: KuzuDB graph layer (8 nodes, 14 relationships), dataset generation (3 formats), HuggingFace publishing
+
+**Partially built (stubbed or incomplete):**
+- `lora_trainer.py` — JSON-RPC skeleton, no actual training
+- `benchmark_eval.py` — skeleton, no inference or metrics
+- Alignment engine claim matching — stubbed
+- Catalog compiler — many fields defaulting to 'unclassified'
+- Pipeline Step 6 (graph ingestion) — not auto-triggered
+
+**Not started:**
+- Knowledge base / reference ontology
+- Comparison engine (knowledge base → observation matching)
+- Implementation reasoning layer
+- Contrastive negation layer
+- Narrative synthesis (session-level story arc)
+- Timeline correlation (multi-source alignment beyond narration↔VLM)
+- Multi-format dataset generation (continued pretraining, multi-turn, DPO pairs)
+- Autoresearch integration
+- Collective / enrollment system
+
+---
+
+## Architecture: The Complete Pipeline
+
+```
+CAPTURE LAYER (real-time, simultaneous)
+  Human narrates what they see and feel (voice → WAV)
+  Chrome extension captures browser events (timestamped)
+  Screen recorder captures video (MKV)
+  Scraper captures DOM, CSS, frameworks, network, performance, assets (timestamped)
+       │
+       ▼
+EXTRACTION LAYER (Steps 1-2 — exists)
+  Whisper → transcript with word timestamps
+  FFmpeg → frames at 2s intervals + event boundary frames
+  Event parser → typed BrowserEvent stream
+  Timeline assembler → 2-second windows with narration aligned
+       │
+       ▼
+ANALYSIS LAYER (Steps 3-4 — exists)
+  VLM per-window analysis → factual, poetic, style, perceptual, vocabulary
+  Alignment engine → human claims vs VLM findings
+       │
+       ▼
+KNOWLEDGE ENRICHMENT LAYER (Steps 5-7 — NEW)
+  Step 5: Catalog compilation (exists, needs completion)
+  Step 6: Knowledge base retrieval + comparison engine
+  Step 7: Implementation reasoning + contrastive negation
+       │
+       ▼
+NARRATIVE LAYER (Step 8 — NEW)
+  Session-level narrative synthesis
+  Temporal attention map (what was noticed when and why)
+  Contrastive extraction from human narration
+       │
+       ▼
+GRAPH LAYER (Step 9 — partially exists)
+  Entity extraction → nodes per catalog entry + knowledge base concepts
+  Relationship extraction → edges including SIMILAR_TO, CONTRASTS_WITH, NEGATES
+  Cross-session similarity + knowledge base canonical links
+       │
+       ▼
+DATASET LAYER (Step 10 — NEW multi-format)
+  Format A: Continued pretraining corpus (graph-packed documents)
+  Format B: Instruction pairs — Alpaca (Pattern Coder) + ShareGPT multi-turn (Intent)
+  Format C: DPO preference pairs (hard negatives from contrastive layer)
+  Quality filtering by OQ score + slop score
+       │
+       ▼
+TRAINING LAYER (Step 11 — NEW three-phase)
+  Phase A: Continued pretraining on observation corpus
+  Phase B: SFT instruction fine-tuning (LoRA via Unsloth)
+  Phase C: DPO preference optimization (hard negatives)
+  Autoresearch wraps all three — autonomous overnight optimization
+       │
+       ▼
+EVALUATION LAYER (Step 12 — stubbed, needs implementation)
+  Base vs fine-tuned comparison on held-out set
+  4 metrics: structural accuracy, design coherence, code quality, perceptual alignment
+  Layer ablation: which layers and formats contribute most
+       │
+       ▼
+PUBLICATION LAYER
+  HuggingFace Hub → datasets + adapters
+  GitHub → scraper + engine source
+  Website → benchmark results (including null/negative)
+```
+
+---
+
+## Phase 1: Knowledge Base (Foundation for Everything New)
+
+**Goal:** Build the reference ontology that grounds the comparison engine, implementation reasoning, and contrastive negation layers. Without this, the system can only use the VLM's pretrained associations — which is what every other tool does.
+
+### 1A. Knowledge Base Architecture
+
+**New component: `engine/src/knowledgeBase/`**
+
+The knowledge base is a structured retrieval system with two tiers:
+
+**Tier 1 — Human-authored ontology (the high-value core)**
+
+50–100 entries written by the lead observer covering:
+
+- **Design movements** (not just names — first-principles descriptions). What Swiss Modernism *means*: form follows function, the grid as ethical commitment, restraint as confidence. What Brutalism *means*: honesty of material, confrontation over comfort, weight as authority. How they relate, where they diverge, what each would never do.
+
+- **Structural patterns** (named, described, with design rationale). Hub-and-spoke navigation, progressive disclosure, asymmetric grids, content-first hierarchy, Z-pattern scanning. Each entry explains *why* the pattern exists, not just what it looks like.
+
+- **Sensory vocabulary** (perceptual distinctions that matter). The difference between intentionally slow and broken slow. Between confident whitespace and empty whitespace. Between restrained animation and lazy animation. These are the distinctions that the contrastive layer needs to articulate.
+
+- **Implementation philosophy** (how aesthetic intent maps to technical decisions). Why compositor-only animations are a design choice not just a performance optimization. Why a CSS-only approach expresses different values than a GSAP approach. How framework choice reflects design philosophy.
+
+**Format:** YAML files in `engine/src/knowledgeBase/ontology/`
+
+```yaml
+# ontology/movements/swiss-modernism.yaml
+id: swiss-modernism
+name: Swiss Modernism (International Typographic Style)
+era: 1950s–present
+firstPrinciples:
+  - Form follows function — decoration is dishonesty
+  - The grid is an ethical commitment to clarity, not a layout convenience
+  - Restraint signals confidence; ornament signals insecurity
+  - Typography carries meaning through hierarchy, not embellishment
+visualSignals:
+  - High whitespace ratio (>35%) used as compositional element
+  - Geometric sans-serif headings, humanist body text
+  - Asymmetric but grid-disciplined layouts
+  - Decelerating or linear easing (never spring/bounce)
+  - Monochromatic or cool-neutral palettes with minimal accent
+contrasts:
+  - brutalism: shares minimalism, differs on intent (restraint vs confrontation)
+  - maximalism: opposite relationship to space (structured void vs filled abundance)
+  - skeuomorphism: opposite relationship to material (abstraction vs imitation)
+neverDoes:
+  - Spring or bounce easing (too playful, breaks restraint vocabulary)
+  - Gradient backgrounds (introduces ambiguity in a clarity-first system)
+  - Drop shadows for depth effect (flatness is a principle, not a limitation)
+  - Decorative illustrations (information graphics only)
+```
+
+**Tier 2 — Open-source reference data (the factual foundation)**
+
+Indexed from freely licensed sources:
+
+- **MDN Web Docs** (CC-BY-SA) — CSS properties, Web APIs, animation specifications, accessibility standards
+- **Framework documentation** — React, Vue, Svelte, GSAP, Framer Motion, anime.js, Motion One (MIT/Apache licensed)
+- **npm package metadata** — descriptions, categories, popularity metrics for frontend libraries
+- **Material Design docs** (Apache 2.0) — interaction patterns, motion principles, component specifications
+- **A11y Project** (CC-BY) — accessibility patterns and standards
+- **Wikidata** (CC0) — art movements, design history, architecture styles, color theory
+- **Project Gutenberg** — public domain texts on aesthetics, art criticism, design philosophy, poetry
+
+**Storage:** Vector index (ChromaDB, local) for semantic retrieval. Each source document chunked, embedded, and indexed with metadata tags (source, license, domain, topic).
+
+```
+engine/src/knowledgeBase/
+  ├── ontology/          # Tier 1: human-authored YAML
+  │   ├── movements/
+  │   ├── patterns/
+  │   ├── vocabulary/
+  │   └── philosophy/
+  ├── indexer.ts          # Tier 2: ingest + embed open sources
+  ├── retriever.ts        # Semantic search across both tiers
+  └── registry.ts         # Canonical concept registry for graph linking
+```
+
+### 1B. Knowledge Base Retriever
+
+**`engine/src/knowledgeBase/retriever.ts`**
+
+The retriever serves all downstream components — comparison engine, implementation reasoning, contrastive generation.
+
+```typescript
+interface RetrievalResult {
+  conceptId: string
+  source: 'ontology' | 'mdn' | 'framework' | 'wikidata' | 'gutenberg'
+  license: string
+  content: string
+  relevanceScore: number
+  metadata: Record<string, string>
+}
+
+interface KnowledgeRetriever {
+  // Find concepts related to an observation
+  findRelatedConcepts(observation: CatalogEntry, limit?: number): Promise<RetrievalResult[]>
+
+  // Find contrasting concepts (for negation layer)
+  findContrasts(conceptId: string): Promise<RetrievalResult[]>
+
+  // Find implementation approaches for a detected pattern
+  findImplementations(pattern: PatternCatalogEntry): Promise<RetrievalResult[]>
+
+  // Find poetic/literary parallels for metaphor generation
+  findPoeticParallels(emotionalProfile: EmotionalProfile): Promise<RetrievalResult[]>
+}
+```
+
+### Implementation Steps
+
+1. Define YAML schema for ontology entries
+2. Write 20 seed ontology entries (10 movements, 5 patterns, 3 vocabulary, 2 philosophy) — enough to test the pipeline
+3. Implement `indexer.ts` — ingest MDN docs, framework docs, Wikidata entries into ChromaDB
+4. Implement `retriever.ts` — semantic search with source filtering
+5. Implement `registry.ts` — canonical concept IDs for graph linking
+6. Test retrieval quality: given a VLM analysis output, does the retriever return relevant and diverse concepts?
+7. Expand ontology to 50–100 entries based on retrieval gaps identified during testing
+
+**Timeline:** 2 weeks (1 week architecture + indexing, 1 week ontology writing + testing)
+
+---
+
+## Phase 2: Enrichment Layers (Comparison + Implementation + Contrastive)
+
+**Goal:** Transform raw VLM analysis into rich, knowledge-grounded, multi-layer observation data. This is where Observer Lab's data becomes fundamentally different from "VLM analyzes screenshots."
+
+### 2A. Comparison Engine
+
+**New file: `engine/src/enrichment/comparisonEngine.ts`**
+
+Takes per-window VLM output + scraper data and produces grounded comparisons.
+
+**Input:** A window's `styleFactual` + `patternFactual` + `perceptualProfile`
+**Process:**
+1. Query knowledge base retriever for related movements, patterns, and vocabulary
+2. Query graph for previously observed sites with similar characteristics
+3. Generate comparative descriptions grounded in retrieved context
+
+**Output per window:**
+```typescript
+interface ComparisonLayer {
+  windowId: string
+  relatedMovements: {
+    movement: string      // ontology concept ID
+    relationship: 'primary' | 'secondary' | 'trace'
+    evidence: string      // what in the observation supports this
+    firstPrinciple: string // why, from the ontology entry
+  }[]
+  crossSessionLinks: {
+    sessionId: string
+    similarity: string    // what's shared
+    divergence: string    // what's different
+  }[]
+  patternParallels: {
+    patternId: string     // from knowledge base
+    relationship: string  // "similar to", "variant of", "inverts"
+  }[]
+}
+```
+
+**Generation method:** The comparison engine assembles a prompt with the window's analysis + retrieved knowledge base context and sends it to the VLM (or a smaller local LLM). The key difference from the raw VLM analysis: the prompt includes specific ontology entries as context, so the output is grounded in the knowledge base rather than the VLM's pretrained associations.
+
+### 2B. Implementation Reasoning Engine
+
+**New file: `engine/src/enrichment/implementationEngine.ts`**
+
+For each detected pattern, generates reasoned implementation paths with tradeoffs.
+
+**Input:** A window's `patternFactual` + `techniqueAnalysis` + detected framework
+**Process:**
+1. Query knowledge base for framework documentation matching the detected technique
+2. Retrieve 2–3 alternative implementation approaches from indexed framework docs
+3. Generate reasoned comparison of approaches grounded in the observation's aesthetic context
+
+**Output per window:**
+```typescript
+interface ImplementationLayer {
+  windowId: string
+  detectedApproach: {
+    framework: string     // what the site likely uses (from scraper detection)
+    technique: string     // CSS transitions, GSAP, Framer Motion, etc.
+    evidence: string      // what scraper data supports this detection
+  }
+  alternativeApproaches: {
+    framework: string
+    technique: string
+    tradeoff: string      // what this approach gains and loses vs detected
+    aestheticFit: string  // how well this approach serves the observed design intent
+    codePattern: string   // reference implementation pattern from knowledge base
+  }[]
+  recommendedApproach: {
+    framework: string
+    rationale: string     // why this best serves the aesthetic intent
+  }
+}
+```
+
+### 2C. Contrastive Negation Engine
+
+**New file: `engine/src/enrichment/contrastiveEngine.ts`**
+
+Generates explicit "what this is not" descriptions for every positive observation.
+
+**Three sources of negation:**
+
+**Source 1 — Extracted from human narration:**
+Parse the narration transcript for contrastive language patterns:
+- "not X" / "but not X" / "without being X"
+- "unlike X" / "avoids X" / "refuses to X"
+- "X, not Y" (where Y is the negation)
+- "despite X" / "even though X" (implicit contrast)
+
+```typescript
+interface NarrationContrast {
+  windowId: string
+  timestamp: number
+  positiveAssertion: string  // what the observer said it IS
+  negation: string           // what they said it is NOT
+  contrastType: 'explicit' | 'implicit'
+  rawUtterance: string       // original narration segment
+}
+```
+
+**Source 2 — Generated from knowledge base ontology:**
+For each identified movement/pattern, retrieve the `contrasts` and `neverDoes` fields from the ontology and generate natural-language negations.
+
+```typescript
+interface OntologyContrast {
+  windowId: string
+  observedConcept: string    // e.g., "swiss-modernism"
+  negatedConcept: string     // e.g., "brutalism"
+  contrastDimension: string  // e.g., "restraint vs confrontation"
+  negationStatement: string  // generated natural language
+}
+```
+
+**Source 3 — Hard negatives for DPO training:**
+Generate plausible-but-wrong descriptions of each observation. These are descriptions that sound reasonable but misidentify the movement, misread the intent, or apply the wrong technique vocabulary.
+
+```typescript
+interface HardNegative {
+  windowId: string
+  correctDescription: string    // the actual observation
+  plausibleWrongDescription: string  // sounds right, is wrong
+  errorType: 'wrong_movement' | 'wrong_intent' | 'wrong_technique' | 'wrong_emotion'
+  errorExplanation: string      // what specifically is wrong and why
+}
+```
+
+**Generation method for hard negatives:** Take the correct observation. Identify its nearest conceptual neighbor from the ontology (Swiss Modernism → Bauhaus, or decelerating easing → linear easing). Replace the correct concept with the near-neighbor. The result is a description that shares most features but gets one critical distinction wrong. This is the hardest kind of negative — the model must learn fine-grained discrimination.
+
+### 2D. Pipeline Integration
+
+These three engines run as **Steps 6–7** after catalog compilation (Step 5) and before narrative synthesis (Step 8).
+
+```
+Step 5: Catalog compilation (exists)
+Step 6: Knowledge enrichment
+  6a. Comparison engine — retrieves from knowledge base, generates comparative layer
+  6b. Implementation reasoning — generates implementation paths per pattern
+  6c. Contrastive negation — extracts from narration + generates from ontology + creates hard negatives
+Step 7: (reserved for future expansion)
+```
+
+All enrichment output is stored alongside the original catalogs:
+
+```
+~/ScraperOutput/session-{id}/
+  ├── catalogs/          # existing
+  │   ├── patterns.json
+  │   ├── styles.json
+  │   ├── quality.json
+  │   └── events.json
+  └── enrichment/        # NEW
+      ├── comparisons.json
+      ├── implementations.json
+      ├── contrasts.json
+      └── hardNegatives.json
+```
+
+### Implementation Steps
+
+1. Define enrichment interfaces in `types.ts`
+2. Implement `comparisonEngine.ts` — knowledge base retrieval + LLM-grounded comparison generation
+3. Implement `implementationEngine.ts` — framework doc retrieval + reasoned alternative generation
+4. Implement `contrastiveEngine.ts` — narration parsing + ontology negation + hard negative generation
+5. Integrate as pipeline Steps 6a/6b/6c
+6. Test enrichment quality on 5 existing sessions
+7. Iterate on ontology entries based on enrichment gaps
+
+**Timeline:** 2–3 weeks
+
+---
+
+## Phase 3: Narrative Synthesis Layer
+
+**Goal:** Capture the temporal story of how the observer's perception evolved during the session. This is the signal that per-window analysis discards.
+
+### 3A. Narrative Synthesizer
+
+**New file: `engine/src/narrative/narrativeSynthesizer.ts`**
+
+Runs after all windows have been analyzed and enriched (post-Step 6). Reads the full session timeline and produces a session-level narrative.
+
+**Input:** All windows in chronological order with: narration transcript, VLM analysis, comparison layer, implementation layer, contrastive layer.
+
+**Output:**
+```typescript
+interface SessionNarrative {
+  sessionId: string
+  domain: string
+
+  // The observer's journey
+  attentionArc: {
+    phase: 'first_impression' | 'exploration' | 'deepening' | 'tension' | 'resolution' | 'final_impression'
+    windowRange: [number, number]
+    summary: string        // what the observer noticed/felt in this phase
+    keyMoment: string      // the single most important observation
+  }[]
+
+  // What was noticed first vs last (attention ordering as signal)
+  attentionSequence: {
+    windowId: string
+    whatWasNoticed: string
+    whyItMattered: string  // inferred from narration + VLM
+  }[]
+
+  // Session-level synthesis
+  overallImpression: string       // 2-3 sentence design analysis
+  designIntent: string            // what the site is trying to achieve
+  dominantTension: string | null  // the primary unresolved conflict, if any
+  contrastiveIdentity: string     // what this site is NOT — from accumulated negations
+
+  // The temporal signal
+  perceptionEvolution: string     // how understanding changed from start to finish
+}
+```
+
+**Generation method:** An LLM reads the full session timeline (all windows concatenated with timestamps) and generates the narrative structure. The prompt includes the enrichment layers so the narrative references knowledge base concepts. This is a single LLM call per session — expensive but only runs once.
+
+### 3B. Contrastive Extraction from Narration
+
+This runs as part of the narrative synthesis — extracting every contrastive statement the human made across the full session and compiling them into the session's contrastive identity.
+
+If the observer said "not clumsy" in window 4, "avoids the corporate template feel" in window 12, and "restrained, not slow" in window 18, the contrastive identity becomes: "This site is not clumsy despite its weight, not corporate despite its professionalism, not slow despite its restraint." That compound negation is rich training data.
+
+### 3C. Pipeline Integration
+
+Narrative synthesis runs as **Step 8** after all enrichment is complete.
+
+```
+Step 8: Narrative synthesis
+  8a. Compile full session timeline with all enrichment layers
+  8b. Run narrative synthesizer — generates attention arc, perception evolution, contrastive identity
+  8c. Store as session-level metadata
+```
+
+Output stored at `~/ScraperOutput/session-{id}/narrative.json`
+
+### Implementation Steps
+
+1. Define narrative interfaces in `types.ts`
+2. Implement `narrativeSynthesizer.ts` with full-session LLM pass
+3. Implement contrastive extraction from narration (regex + LLM hybrid)
+4. Integrate as pipeline Step 8
+5. Test on 5 existing sessions — verify narrative quality and coherence
+
+**Timeline:** 1 week
+
+---
+
+## Phase 4: Graph Layer (Revised)
+
+**Goal:** Revised from v3 to incorporate knowledge base canonical nodes, enrichment edges, contrastive edges, and narrative metadata.
+
+### 4A. Revised Schema
+
+The v3 schema is the foundation. Additions:
+
+```cypher
+-- NEW: Knowledge base canonical nodes
+CREATE NODE TABLE Concept(
+  id STRING PRIMARY KEY, name STRING, tier STRING,
+  category STRING, source STRING, license STRING
+)
+
+-- NEW: Contrastive edges
+CREATE REL TABLE NEGATES(
+  FROM Observation TO Concept,
+  negationType STRING, statement STRING, source STRING
+)
+CREATE REL TABLE DISTINGUISHED_FROM(
+  FROM Concept TO Concept,
+  dimension STRING, explanation STRING
+)
+
+-- NEW: Implementation reasoning edges
+CREATE REL TABLE IMPLEMENTABLE_VIA(
+  FROM Pattern TO Technique,
+  approach STRING, tradeoff STRING, aestheticFit STRING
+)
+
+-- NEW: Narrative metadata on Observation node
+-- Add fields: attentionArc STRING, perceptionEvolution STRING,
+--   contrastiveIdentity STRING, designIntent STRING
+
+-- v3 schema retained for: Pattern, Style, Technique, Principle,
+-- ArtMovement, Quality, Observation + all existing relationship tables
+
+-- FRONTIER (unused, architecture-ready):
+CREATE NODE TABLE DescriptionVersion(
+  id STRING PRIMARY KEY, observationId STRING, version INT64,
+  description STRING, fidelityScore DOUBLE
+)
+CREATE REL TABLE REFINED_FROM(FROM DescriptionVersion TO DescriptionVersion)
+```
+
+### 4B. Graph Builder (Revised)
+
+Extends v3 graph builder to also:
+- Create `Concept` nodes from knowledge base ontology entries (canonical, created once)
+- Link observations to `Concept` nodes via comparison engine output
+- Create `NEGATES` edges from contrastive engine output
+- Create `DISTINGUISHED_FROM` edges between concepts from ontology `contrasts` fields
+- Create `IMPLEMENTABLE_VIA` edges from implementation reasoning output
+- Store narrative metadata on Observation nodes
+
+### 4C. Cross-Session Intelligence
+
+After each new session is ingested, the graph builder queries for:
+- Existing observations with same primary movement → `SIMILAR_TO` edges
+- Existing observations with same technique but different movement → `CONTRASTS_WITH` edges
+- Existing observations with same `NEGATES` targets → surfaces shared aesthetic values
+
+This cross-session intelligence feeds back into the comparison engine for future sessions — the knowledge base grows with every observation.
+
+### Implementation Steps
+
+1. Extend graph schema with new node and edge types
+2. Update graph builder to ingest enrichment + narrative output
+3. Implement knowledge base concept seeding (load ontology → create canonical Concept nodes)
+4. Implement cross-session intelligence queries
+5. Test with 10+ sessions — verify graph connectivity and query performance
+
+**Timeline:** 2 weeks (leveraging existing v3 graph implementation in engine/)
+
+---
+
+## Phase 5: Multi-Format Dataset Generation
+
+**Goal:** Generate training data in four formats from the graph, each serving a different training phase.
+
+### 5A. Format A — Continued Pretraining Corpus
+
+**Purpose:** Teach the model the observational voice, conceptual vocabulary, and perceptual connection patterns.
+
+**Structure:** Running text documents, not pairs. Each document is a packed set of related observations drawn from the graph.
+
+**Packing strategy (graph-driven):**
+- Group observations that share a primary movement but use different techniques
+- Within each group, order by attention arc similarity (sites where the observer had a similar perceptual journey)
+- Include session narratives, enrichment layers, and contrastive identities as natural text
+
+**Document structure:**
+```
+[Session narrative for Site A — Swiss Modernism, scroll reveals]
+[Enrichment: comparison to Bauhaus, contrast with Brutalism]
+[Implementation reasoning: CSS transitions vs GSAP]
+[Contrastive identity: not corporate, not slow, not empty]
+
+[Session narrative for Site B — Swiss Modernism, different technique]
+[Enrichment: comparison to Site A, shared principles, different execution]
+[Cross-session synthesis: how both express restraint differently]
+
+[Session narrative for Site C — Brutalism, contrasts with A and B]
+[Enrichment: why weight ≠ restraint, different first principles]
+[Contrastive identity: not delicate, not apologetic, not decorative]
+```
+
+**Quality gate:** Only sessions with OQ > 50 included. Graph packing requires minimum 3 sessions per concept group.
+
+### 5B. Format B — Instruction Fine-Tuning Pairs
+
+**Two sub-formats:**
+
+**Pattern Coder (Alpaca):** Instruction describes a pattern perceptually + implementation context. Output is a technical specification with reasoned framework choice. Enhanced by implementation reasoning layer.
+
+```json
+{
+  "instruction": "Implement a scroll-triggered stagger card reveal. Aesthetic context: Swiss Modernism restraint vocabulary. Decelerating easing, 150ms stagger, compositor-only.",
+  "input": "6 cards in CSS grid. IntersectionObserver at rootMargin -100px. NOT spring easing (breaks restraint). NOT scale transforms (too energetic). The animation should feel like a thought completing, not bouncing into place.",
+  "output": "CSS transitions approach (recommended for restraint vocabulary):\n- Engine: CSS transitions via IntersectionObserver...\n\nAlternative (GSAP ScrollTrigger): More control but heavier dependency. Justified only if complex sequencing needed beyond stagger...\n\nNOT recommended: Framer Motion (React dependency adds weight; the site's stack suggests vanilla or minimal framework)..."
+}
+```
+
+Note: the `input` field now includes contrastive language from the negation layer. "NOT spring easing" teaches the model aesthetic constraints, not just technical ones.
+
+**Intent Interpreter (ShareGPT multi-turn progressive):**
+
+```json
+{
+  "conversations": [
+    { "from": "human", "value": "What do you see on this page?" },
+    { "from": "gpt", "value": "[Factual layer: layout structure, color values, typography, component inventory]" },
+    { "from": "human", "value": "How is it organized?" },
+    { "from": "gpt", "value": "[Structural layer: grid system, hierarchy, information flow, responsive behavior]" },
+    { "from": "human", "value": "What does it remind you of?" },
+    { "from": "gpt", "value": "[Comparative layer: grounded in knowledge base — movement references, cross-session parallels, historical context]" },
+    { "from": "human", "value": "What does it mean? What is the design intent?" },
+    { "from": "gpt", "value": "[Metaphorical layer: first-principles reasoning from ontology, intent analysis, philosophical alignment]" },
+    { "from": "human", "value": "How does it make you feel?" },
+    { "from": "gpt", "value": "[Emotional layer: from human narration + perceptual profile + Ramachandran principles]" },
+    { "from": "human", "value": "What does it evoke?" },
+    { "from": "gpt", "value": "[Poetic layer: evocative language grounded in literary parallels from knowledge base + observer's own language]" },
+    { "from": "human", "value": "What is this design NOT?" },
+    { "from": "gpt", "value": "[Contrastive layer: accumulated negations from narration, ontology contrasts, and the session's contrastive identity]" }
+  ]
+}
+```
+
+**Important:** Vary the layer ordering across training examples. Some conversations start with the emotional impression and work back to facts. Others start with comparison. The model should learn that perception doesn't follow a fixed script.
+
+### 5C. Format C — DPO Preference Pairs
+
+**Purpose:** Sharpen quality discrimination after SFT.
+
+**Pair structure:**
+```json
+{
+  "prompt": "[Style factual description of the observed site]",
+  "chosen": "[High-quality design analysis with correct movement, technique, intent, and contrastive identity]",
+  "rejected": "[Plausible-but-wrong analysis — from hard negative generator, with a specific error type]"
+}
+```
+
+**Hard negative sources:**
+- `wrong_movement`: Swiss Modernism observation described as Bauhaus (close but different first principles)
+- `wrong_intent`: "Minimalist for aesthetic reasons" when the observation evidence points to "minimal for performance/accessibility reasons"
+- `wrong_technique`: Identifies CSS transitions as GSAP (similar visual outcome, different implementation philosophy)
+- `wrong_emotion`: Describes "restraint" as "coldness" (misreads intent behind the aesthetic choice)
+
+**Quality:** Only sessions with OQ > 70 produce DPO pairs. The `chosen` response must have human narration alignment (not VLM-only observations).
+
+### 5D. Format D — Compositor Pairs (Retained from v3)
+
+Cross-session graph queries assemble pattern sets + style profiles and ask about cohesion. Enhanced with contrastive context: "This combination works because X, but would break if you added Y (and here's why Y doesn't belong)."
+
+### 5E. OQ Score (Revised)
+
+Retained from v3 implementation plan with additions:
+
+```typescript
+interface OQScore {
+  total: number  // 0-100
+  breakdown: {
+    layerCoverage: number       // 0-20: how many of 6 layers have data
+    specificity: number         // 0-20: anti-pattern flags, technique detail
+    humanDepth: number          // 0-20: narration density, claim count, contrastive statements
+    perceptualRichness: number  // 0-20: Ramachandran principles, movement refs, literary parallels
+    enrichmentQuality: number   // 0-20: NEW — knowledge base grounding, implementation reasoning, hard negative viability
+  }
+}
+```
+
+### 5F. Dataset Export
+
+```
+output/training/
+  ├── pretraining/
+  │   └── corpus.jsonl               Format A: graph-packed documents
+  ├── sft/
+  │   ├── alpaca_patterns.jsonl      Format B: Pattern Coder
+  │   ├── sharegpt_intent.jsonl      Format B: Intent Interpreter (multi-turn)
+  │   └── sharegpt_compositor.jsonl  Format D: Compositor
+  ├── dpo/
+  │   └── preferences.jsonl          Format C: DPO pairs with hard negatives
+  ├── eval/
+  │   ├── held_out_sft.jsonl
+  │   └── held_out_dpo.jsonl
+  └── metadata.json
+```
+
+### Implementation Steps
+
+1. Implement graph-packed document generator (Format A) — packing strategy from graph queries
+2. Revise Alpaca pair generator to include contrastive language + implementation reasoning
+3. Implement multi-turn ShareGPT generator with variable layer ordering
+4. Implement DPO pair generator using hard negatives from contrastive engine
+5. Revise OQ score to include enrichment quality
+6. Implement export pipeline for all formats
+7. Test with existing sessions — verify pair quality across all formats
+
+**Timeline:** 2–3 weeks
+
+---
+
+## Phase 6: Three-Phase Training with Autoresearch
+
+**Goal:** Train models using the multi-format dataset with autonomous optimization.
+
+### 6A. Training Phases
+
+**Phase A — Continued Pretraining**
+
+Feed the observation corpus (Format A) to the base model as raw text. The model learns the observational voice, conceptual vocabulary, design reasoning patterns, and contrastive language by predicting the next token.
+
+- Base model: Llama 3.2 3B or Phi-4 Mini (start small for proof of concept)
+- Learning rate: low (2e-5) to avoid catastrophic forgetting
+- Mix in 10–20% general design writing (MDN docs, open design criticism) to maintain general capability
+- Duration: determined by autoresearch (see 6C)
+
+**Phase B — SFT Instruction Fine-Tuning**
+
+LoRA fine-tuning on instruction pairs (Formats B + D) on top of the continued-pretrained model.
+
+- LoRA rank: 16 (autoresearch can vary this)
+- Target modules: all linear layers (DoRA configuration per 2026 best practice)
+- Learning rate: 2e-4 with cosine warmup
+- Multiple model targets: Pattern Coder (Alpaca), Intent Interpreter (multi-turn ShareGPT), Compositor (ShareGPT)
+
+**Phase C — DPO Preference Optimization**
+
+Train on preference pairs (Format C) to sharpen quality discrimination.
+
+- Run after SFT is complete (DPO without SFT foundation produces unstable results)
+- Hard negatives from contrastive engine are the key differentiator
+- Beta parameter: 0.1 (autoresearch can vary)
+
+### 6B. Training Stack
+
+```
+Unsloth (LoRA + QLoRA, Apple Silicon via MLX or GPU via CUDA)
+  + TRL (Hugging Face Transformers Reinforcement Learning — for DPO)
+  + Autoresearch (autonomous optimization wrapper)
+```
+
+**Subprocess pattern:** Same as existing `vlm_server.py` and planned `lora_trainer.py` — JSON-RPC stdin/stdout, progress reporting, crash recovery.
+
+Revised `lora_trainer.py` to support three training phases:
+```python
+# Phase A: continued pretraining
+{"method": "pretrain", "params": {"corpus": "path/to/corpus.jsonl", "base_model": "...", ...}}
+
+# Phase B: SFT
+{"method": "sft", "params": {"dataset": "path/to/sft.jsonl", "base_model": "path/to/pretrained/", ...}}
+
+# Phase C: DPO
+{"method": "dpo", "params": {"preferences": "path/to/dpo.jsonl", "base_model": "path/to/sft/", ...}}
+```
+
+### 6C. Autoresearch Integration
+
+**New file: `engine/src/training/autoresearch/`**
+
+Adapts Karpathy's autoresearch pattern for Observer Lab's three-phase training.
+
+**Three files:**
+
+`prepare.py` (fixed — defines evaluation metric):
+- Loads held-out eval set
+- Defines composite score: structural accuracy (0.3) + design coherence via LLM judge (0.4) + code validity (0.1) + contrastive discrimination (0.2)
+- Contrastive discrimination is new: given a hard negative pair, can the model identify which is correct?
+- Returns single float score — the optimization target
+
+`train.py` (agent modifies):
+- Three-phase training pipeline
+- Agent can vary: LoRA rank, alpha, target modules, learning rates, pretraining duration, SFT epochs, DPO beta, data mixing ratios, sequence length, batch size, pretraining corpus mix percentage
+
+`program.md` (human writes):
+- Research directions specific to Observer Lab's hypotheses
+- Example directives:
+  - "Test whether including human narration in pretraining corpus improves Intent Interpreter quality"
+  - "Vary the ratio of contrastive language in SFT pairs — does more negation improve discrimination?"
+  - "Test whether DPO with hard negatives outperforms DPO with random negatives"
+  - "Compare progressive multi-turn format vs flat ShareGPT for Intent Interpreter"
+  - "Test whether continued pretraining on graph-packed documents outperforms random document ordering"
+
+**Execution:** Single GPU, 5-minute time-boxed experiments. ~12 experiments/hour, ~100 overnight. Each experiment runs a compressed version of the three-phase pipeline (fewer epochs, smaller data subset) and evaluates against the held-out set.
+
+**Scaling:** Optimizations discovered on 3B model transfer to larger models (validated in Karpathy's runs). Run autoresearch on small model first, then apply winning configuration to 7B/13B/70B.
+
+### Implementation Steps
+
+1. Implement three-phase `lora_trainer.py` (pretrain + SFT + DPO)
+2. Define composite evaluation metric in `prepare.py`
+3. Write `program.md` with Observer Lab research directions
+4. Adapt autoresearch loop for three-phase training
+5. Smoke test: run 10 autoresearch experiments on small dataset (< 50 pairs)
+6. Full overnight run on complete dataset
+7. Apply winning configuration to larger models
+
+**Timeline:** 2 weeks (1 week implementation, 1 week autoresearch runs + analysis)
+
+---
+
+## Phase 7: Evaluation Layer
+
+**Goal:** Answer the experimental question with published, reproducible results.
+
+### 7A. Evaluation Protocol (Revised)
+
+**Priority order:**
+
+**Benchmark 1 — Intent Interpretation (THE core experiment)**
+
+Given a style description, does the fine-tuned model produce better design analysis than the base model?
+
+| Metric | Method | Weight |
+|--------|--------|--------|
+| Classification accuracy | Correct art movement, color temp, motion character vs held-out labels | 0.2 |
+| Perceptual depth | Count: principle references, movement references, absence observations | 0.2 |
+| Contrastive discrimination | Given hard negative pair, pick correct one. Accuracy on held-out DPO pairs | 0.25 |
+| Design coherence | LLM-as-judge (Qwen2.5-32B) rates coherence 1-5 | 0.2 |
+| Human preference | Blind A/B, 20-50 pairs, human picks better analysis | 0.15 |
+
+**Contrastive discrimination is the new key metric.** It directly tests whether the model learned to tell "Swiss Modernism restraint" from "Bauhaus restraint" — the fine-grained perception that base models lack.
+
+**Benchmark 2 — Pattern Implementation**
+Retained from v3: code correctness, technique fidelity, performance awareness. Enhanced with: does the model generate reasoned framework choices (not just code)?
+
+**Benchmark 3 — Composition Cohesion**
+Retained from v3: tension identification, quality discrimination, rank correlation.
+
+**Benchmark 4 — Layer Ablation (NEW)**
+Run the full evaluation with models trained on different data subsets:
+- Factual + structural only (scraper data, no narration)
+- Factual + structural + human narration
+- All layers without knowledge base enrichment
+- All layers with enrichment but without contrastive negation
+- Full pipeline (all layers + enrichment + contrastive)
+
+This tells us which components actually contribute to model quality. Publishable finding regardless of overall results.
+
+**Benchmark 5 — Format Ablation (NEW)**
+Compare models trained with different dataset formats:
+- SFT only (no continued pretraining)
+- Continued pretraining + SFT
+- Continued pretraining + SFT + DPO
+- Flat ShareGPT vs multi-turn progressive
+
+This tells us which training approach works best for observation data. Also publishable.
+
+### 7B. Stretch Goal
+
+Fine-tuned 3B model approaches or matches a 7B/13B base model on the same benchmarks. If autoresearch finds a winning configuration on 3B that transfers to larger models, this comparison becomes the headline result.
+
+### Implementation Steps
+
+1. Implement `benchmark_eval.py` with actual model inference (replace stub)
+2. Implement contrastive discrimination metric
+3. Implement LLM-as-judge coherence scoring
+4. Implement layer and format ablation framework
+5. Run Benchmark 1 first (core experiment)
+6. Run ablations
+7. Compile results — publish including negatives
+
+**Timeline:** 1–2 weeks
+
+---
+
+## Phase 8: Publication + Collective
+
+Retained from v3 with minor updates.
+
+### 8A. HuggingFace Publishing
+- All four dataset formats published
+- Model adapters for each training phase
+- Full provenance: every pair traces to session ID, OQ score, enrichment sources
+- Knowledge base ontology published separately (CC-BY-4.0)
+
+### 8B. GitHub Repository
+- Scraper + engine source (MIT license)
+- Knowledge base ontology entries
+- Autoresearch configuration (program.md, prepare.py)
+- Benchmark results and reproduction instructions
+
+### 8C. Enrollment + Collective
+Retained from v3. The key addition: contributors use the observation pipeline (narrate + scraper) and the engine handles all enrichment, comparison, implementation reasoning, and contrastive generation. Contributors never need to write six layers — they narrate, the system does the rest.
+
+**Timeline:** 1 week (parallel with Phase 7)
+
+---
+
+## Revised Implementation Sequence
+
+```
+Phase 1 — Knowledge Base                    [2 weeks]
+  ├── 1A. Architecture + indexing            [1 week]
+  └── 1B. Ontology writing + testing         [1 week]
+
+Phase 2 — Enrichment Layers                 [2-3 weeks]
+  ├── 2A. Comparison engine                  [4-5 days]
+  ├── 2B. Implementation reasoning           [3-4 days]
+  └── 2C. Contrastive negation               [3-4 days]
+
+Phase 3 — Narrative Synthesis               [1 week]
+  ├── 3A. Narrative synthesizer              [3-4 days]
+  └── 3B. Contrastive extraction             [2-3 days]
+
+Phase 4 — Graph Layer (revised)             [2 weeks]
+  ├── 4A. Schema updates                     [2-3 days]
+  ├── 4B. Builder updates                    [3-4 days]
+  └── 4C. Cross-session intelligence         [3-4 days]
+
+Phase 5 — Multi-Format Dataset              [2-3 weeks]
+  ├── 5A. Continued pretraining corpus       [3-4 days]
+  ├── 5B. SFT pairs (Alpaca + multi-turn)    [4-5 days]
+  ├── 5C. DPO preference pairs               [3-4 days]
+  └── 5D. Export pipeline                    [2-3 days]
+
+Phase 6 — Training + Autoresearch           [2 weeks]
+  ├── 6A. Three-phase trainer                [4-5 days]
+  ├── 6B. Autoresearch adaptation            [3-4 days]
+  └── 6C. Overnight runs + analysis          [3-4 days]
+
+Phase 7 — Evaluation                        [1-2 weeks]
+  ├── 7A. Benchmark implementation           [3-4 days]
+  ├── 7B. Ablation runs                      [2-3 days]
+  └── 7C. Results compilation                [2-3 days]
+
+Phase 8 — Publication + Collective          [1 week, parallel]
+  ├── 8A. HuggingFace publishing             [2-3 days]
+  ├── 8B. GitHub repo                        [1-2 days]
+  └── 8C. Enrollment page                    [2-3 days]
+```
+
+**Total estimated timeline: 10–13 weeks**
+
+**Parallel tracks:**
+- Track A: Phases 1 → 2 → 3 → 4 → 5 → 6 → 7 (the data-to-benchmark pipeline — sequential)
+- Track B: Phase 8C (enrollment) — ships independently in week 1
+- Track C: Observation sessions — collect data continuously during Phase 1–4, don't wait for pipeline completion
+- Track D: Ontology expansion — write new entries as gaps are discovered during enrichment testing
+
+**Critical path:** Knowledge base (Phase 1) → Enrichment (Phase 2) → Dataset generation (Phase 5) → Training (Phase 6) → Evaluation (Phase 7). Everything else is parallel or can start early.
+
+---
+
+## Data Volume Requirements (Revised)
+
+With the enrichment layers, each observation session produces significantly more training signal than in v3:
+
+| Data Type | Per Session | 50 Sessions |
+|-----------|------------|-------------|
+| Continued pretraining tokens | ~2,000–5,000 | ~100K–250K |
+| SFT instruction pairs (all formats) | ~5–15 | ~250–750 |
+| DPO preference pairs | ~3–8 | ~150–400 |
+| Graph nodes | ~20–40 | ~1,000–2,000 |
+| Graph edges | ~40–100 | ~2,000–5,000 |
+| Knowledge base links | ~10–20 | ~500–1,000 |
+
+**Minimum viable for proof-of-concept:** 30 sessions (OQ > 50)
+**Solid experiment:** 50 sessions
+**Strong results:** 100+ sessions (requires contributors or sustained solo collection)
+
+The enrichment layers multiply the training signal per session — the same 50 observations produce 3–5x more usable training data than the v3 plan.
+
+---
+
+## Success Criteria (Revised)
+
+The experiment succeeds if:
+
+1. **Benchmark 1 passes:** Fine-tuned model outperforms base on ≥3 of 5 aesthetic perception metrics, with contrastive discrimination showing the largest improvement
+2. **Layer ablation is informative:** Clear evidence of which layers contribute and which don't
+3. **Format ablation is informative:** Clear evidence of which training format works best for observation data
+4. **Autoresearch finds optimizations:** Autonomous experiments discover configuration improvements that transfer across model sizes
+5. **Dataset published:** All four formats on HuggingFace with full provenance
+6. **Results published:** Including null/negative outcomes with analysis
+
+Even partial success is valuable:
+- If only contrastive discrimination improves: the "what it's not" signal is the key contribution
+- If only enriched data outperforms raw VLM: the knowledge base is the differentiator, not the human narration
+- If only continued pretraining + SFT works but DPO doesn't help: simpler training pipeline is sufficient
+- If small model doesn't improve but layer ablation is informative: the finding guides larger-model experiments in Phase 2 ($500K raise)
+
+---
+
+*OBSERVER.LAB · v4 Implementation Plan · March 2026*
+*All new layers. All corrections. Knowledge base + enrichment + contrastive + narrative + multi-format training + autoresearch.*
+
+
+
+REPORT IMPLEMENTATION
+Pipeline Architecture (all steps)
+
+  CAPTURE PHASE (Chrome Extension + Electron)
+  ├─ raw_frames/          5fps screen capture → JPGs
+  ├─ narration.wav        16kHz mono mic audio
+  ├─ browser_events.json  clicks, hovers, scrolls, DOM mutations, animations
+  ├─ effects/             CSS animations, variables, hover/scroll effects, design tokens
+  ├─ code/                HTML snapshots (start + end), inline scripts/styles
+  └─ interactions/        summary + dom-mutations
+
+  PIPELINE STEP 1: Transcribe & Extract
+  ├─ IN:  raw_frames/, narration.wav, browser_events.json
+  ├─ OUT: frames/ (sampled at interval), transcript/transcript.json (Whisper)
+  └─ Narration text + word-level timestamps
+
+  PIPELINE STEP 2: Timeline Assembly
+  ├─ IN:  frames/, browser_events.json, transcript.json
+  ├─ OUT: timeline/windows.json (2s fixed windows)
+  └─ Per window: representativeFrame, narration text, cursor, scroll,
+     activeAnimations, performance, devtools state
+
+  PIPELINE STEP 3: VLM Analysis (MLX-VLM Qwen2.5-VL-32B)
+  ├─ IN:  windows.json (representative frames + context)
+  ├─ OUT: analysis/pattern/w_XXXX.json, analysis/style/w_XXXX.json
+  ├─ Single unified prompt → pattern{factual,poetic} + style{factual,poetic}
+  └─ Enriched by: AntiPatternDetector (slop, vocabulary, aesthetic direction)
+                  SchemaNormalizer (fill VLM-omitted defaults)
+
+  PIPELINE STEP 4: Narration Alignment
+  ├─ IN:  windows.json (narration), VLM pattern+style results
+  ├─ OUT: alignment/alignment.json
+  ├─ Claim extraction from narration (VLM batched, 10/call)
+  ├─ Pattern match (human claims vs VLM transitions)
+  ├─ Style match ('full'|'partial'|'mismatch')
+  └─ Perceptual alignment (Ramachandran principles)
+
+  PIPELINE STEP 5: Catalog Compilation
+  ├─ IN:  windows, VLM results, alignments
+  ├─ OUT: catalogs/{patterns,styles,quality,events}.json
+  │       + metadata.json + enrichment/manifest.json
+  ├─ Patterns: classification, behavior, sourceModality, implementationReasoning
+  ├─ Styles: styleFactual + vocabularyProfile + perceptualProfile
+  ├─ Quality: performance metrics, cohesion, slop score
+  └─ Events: cursor/scroll/animation correlations
+
+  TRAINING COMPILATION (cross-session)
+  ├─ Step A: Load catalogs + alignment + windows per session
+  ├─ Step B: Taxonomy resolution (41 seed patterns, trait matching)
+  ├─ Step C: Visual clustering (cosine similarity, contrastive sets)
+  ├─ Step D: Record assembly (gold/silver/bronze quality tiers)
+  ├─ Step E: Export → training_sft.jsonl, training_dpo.jsonl, training_contrastive.jsonl
+  └─ Gold tier requires: full alignment + low slop + high confidence + narration
+
+  ---
+  champions4good.club Gap Analysis
+
+  ┌─────────────────────────┬────────────────────────────────┬─────────────────────────────────────┬────────────┐
+  │          What           │            Expected            │               Actual                │   Status   │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Raw frames              │ present                        │ 661                                 │ OK         │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Extracted frames        │ ~135 (1/window)                │ 133                                 │ OK         │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Transcript              │ present                        │ 21 segments, 2510 chars             │ OK         │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Timeline windows        │ present                        │ 135                                 │ OK         │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ VLM analysis            │ 135 files                      │ 81 / 135                            │ 40%        │
+  │                         │                                │                                     │ MISSING    │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Narration in windows    │ mapped from transcript         │ 0 / 135                             │ BROKEN     │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Alignment records       │ ~135 (1/window w/ narration)   │ 0 (empty [])                        │ BROKEN     │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Patterns catalog        │ per-window w/                  │ 1 entry only                        │ BROKEN     │
+  │                         │ activeTransitions              │                                     │            │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Styles catalog          │ per-window + vocabularyProfile │ 81 entries, 0 with                  │ PARTIAL    │
+  │                         │                                │ vocabularyProfile                   │            │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ perceptualProfile       │ in style entries               │ 0 / 81                              │ MISSING    │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ sourceModality          │ on catalog entries             │ missing from entries                │ MISSING    │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ implementationReasoning │ on pattern entries             │ missing                             │ MISSING    │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ catalogCompilation step │ complete                       │ "running" (stuck)                   │ INCOMPLETE │
+  ├─────────────────────────┼────────────────────────────────┼─────────────────────────────────────┼────────────┤
+  │ Enrichment phases       │ 5 phases                       │ all "pending"                       │ NOT        │
+  │                         │                                │                                     │ STARTED    │
+  └─────────────────────────┴────────────────────────────────┴─────────────────────────────────────┴────────────┘
+
+  Critical Breaks (pipeline bugs)
+
+  1. Narration not reaching timeline windows — The transcript exists (0s–267s), the windows cover the same range
+  (0s–270s), but narration is null on every window. Timeline assembly is failing to merge transcript segments into
+  windows. This single failure cascades into:
+
+  2. Alignment is empty — Step 4 depends on window.narration.text. With all narration null, there are zero claims to
+  extract, so alignment produces []. This means:
+  - No human vs VLM signal comparison
+  - No quality tier above bronze possible
+  - No DPO training pairs (need gold vs bronze)
+
+  3. Only 1 pattern in catalog — The catalog compiler found only 1 window (w_0061) with activeTransitions. The other
+  80 VLM-analyzed windows had no detected motion patterns. This is likely correct for a largely static site, but it
+  also means the catalog compiler only creates pattern entries for windows with transitions — windows with
+  interesting static composition patterns are dropped.
+
+  4. 81/135 VLM coverage — Windows w_0082 through w_0134 were never analyzed. Either the VLM server timed out, hit a
+  frame-similarity skip threshold, or errored on those windows.
+
+  5. Style entries lack enrichment — vocabularyProfile (slop score, anti-patterns, aesthetic direction) and
+  perceptualProfile (Ramachandran principles) are both missing from all 81 style catalog entries. The
+  AntiPatternDetector ran during Step 3 (analysis files exist) but its output wasn't carried through to the catalog.
+
+  What the Training Compiler Will Actually Produce
+
+  With the current data state:
+
+  - Observations loaded: 81 (from styles catalog)
+  - Pattern matches: ~1 (only 1 pattern entry to join on pattern_${windowId})
+  - Alignment: none → hasNarration always false
+  - vocabularyProfile: null → slopScore defaults to 1 (worst)
+  - Quality tier: 100% bronze (slopScore=1, no alignment, no narration)
+  - DPO pairs: zero (needs gold/silver vs bronze contrast)
+  - Contrastive triplets: maybe a few (visual clustering still works)
+  - Useful SFT records: minimal — all bronze, most unclassified
+
+
+Competition IMPORTANT:
+https://contralabs.com/

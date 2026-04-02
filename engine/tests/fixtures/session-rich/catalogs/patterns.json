@@ -1,0 +1,81 @@
+[
+  {
+    "patternId": "scroll-reveal-stagger-001",
+    "classification": {
+      "primaryCategory": "scroll-reveal",
+      "subcategory": "stagger-fade",
+      "tags": ["intersection-observer", "opacity", "transform", "stagger"]
+    },
+    "behavior": {
+      "description": "Cards fade in from below with 150ms stagger between each as they enter viewport",
+      "trigger": "scroll into view",
+      "duration": "400ms per card",
+      "stagger": "150ms"
+    },
+    "compositionRole": {
+      "position": "content-section",
+      "precedence": "primary-reveal",
+      "relationship": "sequential"
+    },
+    "implementationMap": {
+      "css": "opacity 0→1, transform translateY(20px→0)",
+      "trigger": "IntersectionObserver rootMargin -100px"
+    },
+    "qualityMarkers": {
+      "compositorOnly": true,
+      "reducedMotionRespected": true,
+      "willChangeManaged": true
+    },
+    "techniqueAnalysis": {
+      "animation_engine": "css_transition",
+      "trigger_mechanism": "intersection_observer",
+      "easing_family": "cubic-bezier(0.25, 0.1, 0.25, 1.0)",
+      "property_strategy": "transform_opacity",
+      "gpu_accelerated": true,
+      "performance_tier": "compositor-only",
+      "category": "reveal"
+    },
+    "sourceObservation": {
+      "windowId": "w_004",
+      "timestamp": 8000
+    }
+  },
+  {
+    "patternId": "parallax-hero-002",
+    "classification": {
+      "primaryCategory": "parallax",
+      "subcategory": "hero-background",
+      "tags": ["scroll-driven", "transform", "depth"]
+    },
+    "behavior": {
+      "description": "Hero background image translates at 0.5x scroll speed creating depth illusion",
+      "trigger": "scroll position",
+      "duration": "continuous"
+    },
+    "compositionRole": {
+      "position": "hero-section",
+      "precedence": "background-motion",
+      "relationship": "independent"
+    },
+    "implementationMap": {
+      "css": "transform translateY(calc(scrollY * 0.5))"
+    },
+    "qualityMarkers": {
+      "compositorOnly": true,
+      "reducedMotionRespected": false
+    },
+    "techniqueAnalysis": {
+      "animation_engine": "scroll_driven_animation",
+      "trigger_mechanism": "scroll_position",
+      "easing_family": "linear",
+      "property_strategy": "transform_only",
+      "gpu_accelerated": true,
+      "performance_tier": "compositor-only",
+      "category": "parallax"
+    },
+    "sourceObservation": {
+      "windowId": "w_001",
+      "timestamp": 0
+    }
+  }
+]

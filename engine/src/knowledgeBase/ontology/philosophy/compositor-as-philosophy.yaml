@@ -1,0 +1,28 @@
+id: compositor-as-philosophy
+name: Compositor as Philosophy
+category: philosophy
+description: >
+  The decision to restrict all animation to GPU-composited properties (transform, opacity)
+  is not merely a performance optimization — it is a design philosophy. It says that motion
+  should never interfere with content, that animation lives on a separate layer from
+  information, and that the user's device should never struggle to deliver the experience
+  the designer envisioned.
+principle: >
+  If an animation cannot run at 60fps on the compositor thread alone, it is not an animation
+  worth having. The constraint is not a limitation — it is a design filter that separates
+  meaningful motion from decorative excess.
+technicalImplications:
+  - "Only transform and opacity are compositor-safe. Animating width, height, margin, padding, color, background, border-radius, or any layout-triggering property means the main thread is involved, and the animation will jank on lower-end devices."
+  - "will-change is a promise to the browser, not a magic fix. Overuse creates layer explosion and increases memory. Use it only on elements that will actually animate, and remove it after animation completes."
+  - "Spring-based animations (framer-motion, react-spring) naturally produce compositor-safe motion when applied to transform/opacity. They also produce more natural-feeling motion than cubic-bezier timing functions."
+  - "Scroll-driven animations via CSS scroll-timeline or Intersection Observer are compositor-friendly by nature and should be preferred over JavaScript scroll event listeners."
+  - "The compositor philosophy extends to layout: a design that requires layout recalculation during interaction (expanding accordions, growing textareas) should use transform: scaleY() for the visual change and update layout only on commit."
+  - "Testing on low-end hardware is part of the design process, not QA. If the animation doesn't feel good on a 5-year-old phone, it doesn't feel good."
+tags:
+  - performance
+  - animation
+  - gpu
+  - compositor
+  - philosophy
+  - craft
+  - motion-design

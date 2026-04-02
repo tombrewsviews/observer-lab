@@ -1,0 +1,35 @@
+id: asymmetric-grid
+name: Asymmetric Grid
+category: pattern
+description: >
+  Deliberate breaks in grid regularity that create visual tension and guide attention.
+  Unlike a broken grid (which is often just carelessness), an asymmetric grid uses
+  controlled deviation — one column wider, one element offset, one section breaking
+  alignment — to create hierarchy through surprise within structure.
+designRationale: >
+  Perfectly regular grids create visual monotony. The eye adapts to predictable patterns
+  and stops noticing individual elements. An asymmetric grid uses the viewer's expectation
+  of regularity as a tool — when one element breaks the pattern, it commands attention
+  precisely because the pattern was established first. The deviation is only meaningful
+  against the backdrop of order. This is why asymmetric grids require more discipline
+  than symmetric ones, not less.
+aliases:
+  - "broken grid"
+  - "offset grid"
+  - "dynamic grid"
+  - "editorial grid"
+useCases:
+  - "Portfolio and gallery layouts where visual variety prevents monotony across similar content"
+  - "Editorial homepages where feature stories need visual prominence over regular articles"
+  - "Landing pages where a single section needs to break rhythm to signal importance"
+  - "Product showcases where alternating image-text layouts create scanning rhythm"
+relatedPatterns:
+  - content-first-hierarchy
+  - scroll-stagger-reveal
+tags:
+  - layout
+  - grid
+  - visual-tension
+  - hierarchy
+  - editorial
+  - composition

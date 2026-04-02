@@ -1,0 +1,40 @@
+id: art-deco
+name: Art Deco
+category: movement
+era: "1920s–present"
+description: >
+  Art Deco is geometry made luxurious. It takes the machine-age fascination with precision
+  and symmetry and elevates it through lavish materials, bold repetition, and unapologetic
+  grandeur. In digital contexts, it brings a sense of occasion that modern interfaces rarely achieve.
+firstPrinciples:
+  - "Geometry is ornament. Repeated geometric patterns carry the decorative weight without figurative imagery."
+  - "Symmetry signals authority. Centered, balanced compositions communicate permanence and importance."
+  - "Materials communicate status. Gold, marble, chrome, onyx — even as digital textures, they signal intention."
+  - "Verticality implies aspiration. Tall, narrow proportions and stepped forms reach upward."
+  - "Contrast is dramatic, not functional. Light against dark, gold against black — these are theatrical choices."
+visualSignals:
+  - "Stepped, zigzag, and chevron patterns used as borders and section dividers"
+  - "Sunburst and fan motifs as focal decorative elements"
+  - "High-contrast metallic palettes: gold on black, silver on navy, copper on cream"
+  - "Geometric sans-serif display type with extended letter-spacing"
+  - "Symmetrical layouts with strong central axes"
+  - "Thin, precise line work forming frames, borders, and decorative filigree"
+  - "Gradient metallics suggesting polished surfaces and reflective materials"
+contrasts:
+  swiss-modernism: "Swiss Modernism considers ornament dishonest; Art Deco considers ornament the point"
+  brutalism: "Brutalism strips away pretense; Art Deco revels in it as aspirational"
+  minimalism: "Minimalism argues ornament is noise; Art Deco argues ornament is vocabulary"
+  wabi-sabi: "Wabi-sabi celebrates imperfection and age; Art Deco celebrates precision and glamour"
+neverDoes:
+  - "Never uses organic, irregular shapes — Art Deco's beauty comes from geometric precision"
+  - "Never employs muted, desaturated palettes — richness and contrast are essential to the vocabulary"
+  - "Never breaks symmetry casually — asymmetry in Art Deco must be deliberate counterpoint, not carelessness"
+  - "Never uses photography as a primary element — illustration, pattern, and typography carry the visual weight"
+tags:
+  - geometric
+  - luxury
+  - ornament
+  - symmetry
+  - metallic
+  - glamour
+  - 1920s

@@ -1,0 +1,35 @@
+id: intentional-slowness
+name: Intentional Slowness
+category: vocabulary
+description: >
+  The critical distinction between interfaces that are slow by design choice — using
+  pacing, delay, and rhythm to create meaning — and interfaces that are slow because
+  of poor engineering. They look similar from the outside but come from opposite origins.
+distinction:
+  positive: >
+    Intentional slowness uses pacing as a design material. A 300ms fade-in on a hero section
+    creates anticipation. A deliberate page transition gives the user time to mentally close
+    one context before opening another. A slow scroll animation rewards patience with beauty.
+    The slowness serves a communicative purpose — it says "this moment matters, give it attention."
+  negative: >
+    Unintentional slowness is the result of technical failure — unoptimized images, render-blocking
+    scripts, layout thrashing, unnecessary network requests. It creates the same visual delay
+    but communicates nothing except incompetence. The user waits not because the experience
+    rewards waiting, but because the system failed to be ready.
+  why: >
+    The difference matters because users can feel intent. Intentional slowness has rhythm and
+    predictability — it resolves gracefully. Unintentional slowness is erratic and frustrating.
+    Mistaking one for the other leads to either stripping meaningful pacing in pursuit of speed,
+    or excusing poor performance as "design." The test is simple: does the delay exist at the
+    compositor level (CSS animations, GPU transitions) or at the main thread level (JavaScript,
+    layout, paint)? Intentional slowness never blocks; it choreographs.
+examples:
+  - "A 400ms staggered entrance animation for cards (intentional) vs. cards appearing late because images haven't loaded (failure)"
+  - "A page transition that cross-fades over 600ms (intentional) vs. a white flash while the next page's JavaScript bundles parse (failure)"
+  - "A form that pauses 200ms after submission before showing success, creating a sense of weight (intentional) vs. a form that hangs because the API is slow (failure)"
+tags:
+  - performance
+  - animation
+  - pacing
+  - intent
+  - craft

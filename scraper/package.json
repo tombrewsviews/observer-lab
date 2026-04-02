@@ -1,0 +1,80 @@
+{
+  "name": "web-curator",
+  "version": "1.0.0",
+  "description": "Human-in-the-Loop website curation for LoRA training datasets",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "package": "electron-vite build && electron-builder --mac --config",
+    "package:dir": "electron-vite build && electron-builder --mac --dir --config"
+  },
+  "keywords": [
+    "electron",
+    "screen-recording",
+    "lora",
+    "dataset",
+    "web-scraping"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@runreal/unreal-mcp": "^0.1.4",
+    "debug-toolkit": "^0.13.0",
+    "electron-log": "^5.4.3",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.1",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.4",
+    "@types/uuid": "^10.0.0",
+    "@vitejs/plugin-react": "^5.1.4",
+    "electron": "^33.3.1",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^3.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.3.5"
+  },
+  "build": {
+    "appId": "com.webcurator.app",
+    "productName": "Web Curator",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "resources/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "identity": null,
+      "entitlements": "resources/entitlements.plist",
+      "entitlementsInherit": "resources/entitlements.plist",
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "afterSign": null,
+    "afterPack": "./afterPack.js",
+    "extraResources": [
+      {
+        "from": "resources/",
+        "to": "resources/",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observer Lab — Teaching AI to See</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,900;1,400;1,900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+:root{
+  --void:#060708;--deep:#0c1018;--surface:#111820;--lift:#18222e;
+  --edge:rgba(255,255,255,.065);--edge2:rgba(255,255,255,.11);--edge3:rgba(255,255,255,.18);
+  --text:#dde4ed;--muted:#5d6e82;--dim:#2d3a48;
+  --gold:#e9c84a;--gold2:#f7df70;--gold3:rgba(233,200,74,.12);
+  --cyan:#3de8cc;--cyan2:rgba(61,232,204,.1);
+  --violet:#b49dfc;--coral:#ff6f52;--rose:#f472b6;
+  --gld-glow:0 0 50px rgba(233,200,74,.3),0 0 100px rgba(233,200,74,.1);
+  --cyn-glow:0 0 40px rgba(61,232,204,.25);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.65;overflow-x:hidden;cursor:none}
+
+/* ── CURSOR ── */
+#cur,#cur2{position:fixed;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}
+#cur{width:8px;height:8px;background:var(--gold);mix-blend-mode:screen;transition:transform .12s,background .2s}
+#cur2{width:32px;height:32px;border:1px solid rgba(233,200,74,.35);z-index:9998;transition:all .08s ease}
+
+/* ── NOISE ── */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:997;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.024}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--void)}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 2.5rem;
+  background:rgba(6,7,8,.82);backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--edge)}
+.n-logo{font-family:'Fragment Mono',monospace;font-size:.75rem;color:var(--gold);letter-spacing:.08em;text-decoration:none;display:flex;align-items:center;gap:.4rem}
+.n-logo-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:logo-pulse 2.5s ease-in-out infinite}
+@keyframes logo-pulse{0%,100%{box-shadow:0 0 0 0 rgba(233,200,74,.5)}50%{box-shadow:0 0 0 4px rgba(233,200,74,0)}}
+.n-logo em{color:var(--muted);font-style:normal}
+.n-right{display:flex;gap:2rem;align-items:center}
+.n-link{font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--muted);text-decoration:none;letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+.n-link:hover{color:var(--text)}
+.n-status{display:flex;align-items:center;gap:.4rem;font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--cyan);letter-spacing:.1em}
+.n-status-dot{width:4px;height:4px;background:var(--cyan);border-radius:50%;animation:pdot 2.5s ease-in-out infinite}
+@keyframes pdot{0%,100%{opacity:1;box-shadow:0 0 5px var(--cyan)}50%{opacity:.25;box-shadow:none}}
+.n-gh{display:flex;align-items:center;gap:.4rem;font-family:'Fragment Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--edge2);color:var(--text);text-decoration:none;padding:.3rem .7rem;transition:all .2s}
+.n-gh:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── PARALLAX ENGINE ── */
+[data-parallax]{will-change:transform}
+
+/* ── HERO ── */
+.hero{min-height:100svh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:9rem 4rem 6rem;position:relative;z-index:3;border-right:1px solid var(--edge)}
+@media(max-width:900px){.hero-left{padding:7rem 1.5rem 4rem;border-right:none;border-bottom:1px solid var(--edge)}}
+.hero-eyebrow{display:flex;align-items:center;gap:.8rem;margin-bottom:1.8rem}
+.hero-eyebrow-line{width:28px;height:1px;background:var(--cyan)}
+.hero-eyebrow span{font-family:'Fragment Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,5.5vw,5.5rem);line-height:1.02;font-weight:400;letter-spacing:-.025em;margin-bottom:1.6rem}
+h1 .gold{color:var(--gold);font-style:italic;display:block}
+h1 .ghost{color:var(--dim);display:block;font-size:.78em}
+.hero-p{font-size:.93rem;color:var(--muted);line-height:1.85;max-width:400px;margin-bottom:2.8rem;padding-left:1.1rem;border-left:1.5px solid var(--dim)}
+.hero-p em{color:var(--text);font-style:normal}
+.hero-btns{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:3rem}
+.btn-primary{display:inline-flex;align-items:center;gap:.5rem;font-family:'Fragment Mono',monospace;font-size:.63rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;background:var(--gold);color:#06080a;padding:.8rem 1.5rem;text-decoration:none;border:none;transition:all .25s;cursor:none}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:var(--gld-glow)}
+.btn-outline{display:inline-flex;align-items:center;gap:.5rem;font-family:'Fragment Mono',monospace;font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--edge2);color:var(--muted);padding:.8rem 1.5rem;text-decoration:none;transition:all .25s;cursor:none}
+.btn-outline:hover{border-color:var(--edge3);color:var(--text)}
+.hero-meta{display:flex;gap:2.5rem;flex-wrap:wrap}
+.hm{display:flex;flex-direction:column;gap:.15rem}
+.hm-v{font-family:'Playfair Display',serif;font-size:2.4rem;font-style:italic;color:var(--text);line-height:1}
+.hm-l{font-family:'Fragment Mono',monospace;font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* ── HERO RIGHT ── */
+.hero-right{position:relative;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(233,200,74,.03) 0%,transparent 65%)}
+#c-hero{position:absolute;inset:0;width:100%;height:100%}
+.hero-float-tags{position:absolute;inset:0;pointer-events:none}
+.hft{position:absolute;font-family:'Fragment Mono',monospace;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;padding:.22rem .5rem;border:1px solid;opacity:0;animation:hft 12s ease-in-out infinite;white-space:nowrap}
+.hft:nth-child(1){color:var(--gold);border-color:rgba(233,200,74,.3);top:14%;left:7%;animation-delay:0s}
+.hft:nth-child(2){color:var(--cyan);border-color:rgba(61,232,204,.3);top:26%;right:9%;animation-delay:1.8s}
+.hft:nth-child(3){color:var(--violet);border-color:rgba(180,157,252,.3);bottom:38%;left:5%;animation-delay:3.6s}
+.hft:nth-child(4){color:var(--coral);border-color:rgba(255,111,82,.3);bottom:18%;right:7%;animation-delay:5.4s}
+.hft:nth-child(5){color:var(--rose);border-color:rgba(244,114,182,.3);top:48%;left:4%;animation-delay:7.2s}
+.hft:nth-child(6){color:var(--cyan);border-color:rgba(61,232,204,.3);top:64%;right:5%;animation-delay:9s}
+@keyframes hft{0%,100%{opacity:0;transform:translateY(5px)}12%,82%{opacity:1;transform:translateY(0)}}
+.scroll-cue{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;font-family:'Fragment Mono',monospace;font-size:.52rem;color:var(--dim);letter-spacing:.16em;animation:sc 2.5s ease-in-out infinite}
+@keyframes sc{0%,100%{transform:translateX(-50%) translateY(0)}55%{transform:translateX(-50%) translateY(5px)}}
+.scroll-cue-line{width:1px;height:22px;background:linear-gradient(to bottom,transparent,var(--dim))}
+
+/* ── TICKER ── */
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);background:var(--deep)}
+.ticker-inner{display:flex;padding:.55rem 0;animation:tick 32s linear infinite;white-space:nowrap}
+.ti{font-family:'Fragment Mono',monospace;font-size:.56rem;letter-spacing:.16em;color:var(--dim);padding:0 2.2rem;flex-shrink:0}
+.ti b{color:var(--gold)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── SECTIONS ── */
+.sec{padding:clamp(5rem,10vw,10rem) clamp(1.5rem,5vw,5rem);position:relative}
+.sec-inner{max-width:1280px;margin:0 auto;position:relative}
+.label{font-family:'Fragment Mono',monospace;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
+.label::before{content:'//';color:var(--dim)}
+h2{font-family:'Playfair Display',serif;font-weight:400;font-size:clamp(2rem,4vw,3.6rem);line-height:1.08;letter-spacing:-.025em;margin-bottom:1.4rem}
+h2 em{font-style:italic;color:var(--gold)}
+h2 .muted{color:var(--muted)}
+
+/* ── WHAT ── */
+.what-sec{background:var(--deep);border-bottom:1px solid var(--edge)}
+.what-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:0;border:1px solid var(--edge)}
+@media(max-width:768px){.what-grid{grid-template-columns:1fr}}
+.what-l{padding:3.5rem;border-right:1px solid var(--edge)}
+@media(max-width:768px){.what-l{border-right:none;border-bottom:1px solid var(--edge);padding:2rem}}
+.what-body p{font-size:.97rem;line-height:1.88;color:var(--muted);margin-bottom:1.1rem}
+.what-body p strong{color:var(--text);font-weight:500}
+.what-body p em{color:var(--gold);font-style:italic}
+.what-r{padding:3.5rem;display:flex;flex-direction:column}
+@media(max-width:768px){.what-r{padding:2rem}}
+.wc{padding:1.3rem 0;border-bottom:1px solid var(--edge);position:relative;transition:all .25s;cursor:default;overflow:hidden}
+.wc:last-child{border-bottom:none}
+.wc::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);transform:scaleY(0);transform-origin:bottom;transition:transform .35s ease}
+.wc:hover::after{transform:scaleY(1)}
+.wc:hover{background:rgba(233,200,74,.025);padding-left:.9rem}
+.wc-tag{font-family:'Fragment Mono',monospace;font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem}
+.wc p{font-size:.8rem;color:var(--muted);line-height:1.6}
+.wc p strong{color:var(--text)}
+
+/* ── VALUE SECTION ── */
+.value-sec{background:var(--surface);border-bottom:1px solid var(--edge);position:relative;overflow:hidden}
+.value-sec::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+.value-statement{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.4rem,2.8vw,2.2rem);
+  font-weight:400;line-height:1.45;letter-spacing:-.015em;
+  color:var(--text);max-width:820px;margin-bottom:3.5rem;
+}
+.value-statement em{font-style:italic;color:var(--gold)}
+.value-statement strong{font-style:normal;color:var(--text)}
+
+.value-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:0;border:1px solid var(--edge2);
+  background:var(--edge);
+  margin-bottom:3rem;
+}
+@media(max-width:768px){.value-grid{grid-template-columns:1fr}}
+
+.vcard{
+  background:var(--surface);padding:2.2rem 2rem;
+  position:relative;overflow:hidden;transition:background .22s;cursor:default;
+}
+.vcard:hover{background:var(--lift)}
+.vcard::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  transform:scaleX(0);transform-origin:left;transition:transform .35s ease;
+}
+.vcard:hover::before{transform:scaleX(1)}
+.vcard-1::before{background:var(--gold)}
+.vcard-2::before{background:var(--cyan)}
+.vcard-3::before{background:var(--violet)}
+.vcard-num{font-family:'Fragment Mono',monospace;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:.8rem}
+.vcard-1 .vcard-num{color:var(--gold)}
+.vcard-2 .vcard-num{color:var(--cyan)}
+.vcard-3 .vcard-num{color:var(--violet)}
+.vcard-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:400;line-height:1.2;margin-bottom:.7rem;color:var(--text)}
+.vcard-title em{font-style:italic}
+.vcard-1 .vcard-title em{color:var(--gold)}
+.vcard-2 .vcard-title em{color:var(--cyan)}
+.vcard-3 .vcard-title em{color:var(--violet)}
+.vcard-body{font-size:.82rem;color:var(--muted);line-height:1.78}
+.vcard-body strong{color:var(--text);font-weight:500}
+.vcard-footnote{margin-top:1rem;font-family:'Fragment Mono',monospace;font-size:.56rem;color:var(--dim);letter-spacing:.06em;line-height:1.6}
+
+/* cost vs value bar */
+.cost-bar-wrap{display:flex;flex-direction:column;gap:.6rem;max-width:560px}
+.cost-bar-row{display:flex;align-items:center;gap:1rem}
+.cost-bar-label{font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:.08em;width:160px;flex-shrink:0}
+.cost-bar-track{flex:1;height:4px;background:var(--edge);border-radius:2px;overflow:hidden}
+.cost-bar-fill{height:100%;border-radius:2px;transition:width 1.4s cubic-bezier(.16,1,.3,1);width:0}
+.cbf-1{background:linear-gradient(90deg,#b83020,#ff6b4a)}
+.cbf-2{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.cbf-3{background:linear-gradient(90deg,var(--cyan),#86efac)}
+.cost-bar-val{font-family:'Fragment Mono',monospace;font-size:.58rem;width:2.5rem;text-align:right}
+.cbv-1{color:#ff6b4a}.cbv-2{color:var(--gold)}.cbv-3{color:var(--cyan)}
+
+/* ── LAYERS ── */
+.layers-sec{background:var(--void);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+.layers-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+@media(max-width:768px){.layers-grid{grid-template-columns:1fr;gap:3rem}}
+.layers-intro{font-size:.88rem;color:var(--muted);line-height:1.82;margin-bottom:2.5rem}
+.ls{display:flex;flex-direction:column}
+.ls-item{display:grid;grid-template-columns:3rem 1fr auto;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--edge);align-items:center;transition:all .22s;cursor:default;position:relative;overflow:hidden}
+.ls-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(233,200,74,.06),transparent);transition:width .3s}
+.ls-item:hover::before{width:100%}
+.ls-item:hover{padding-left:.5rem}
+.ls-item:last-child{border-bottom:none}
+.ls-n{font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--dim)}
+.ls-name{font-size:.78rem;font-weight:500;letter-spacing:.02em;display:block;margin-bottom:.12rem}
+.ls-desc{font-size:.7rem;color:var(--muted);font-style:italic;display:block}
+.ls-tag{font-family:'Fragment Mono',monospace;font-size:.48rem;letter-spacing:.1em;text-transform:uppercase;padding:.18rem .48rem;border:1px solid;white-space:nowrap}
+.l1 .ls-name{color:#f2cb45}.l1 .ls-tag{color:#f2cb45;border-color:rgba(242,203,69,.25)}
+.l2 .ls-name{color:#3de8cc}.l2 .ls-tag{color:#3de8cc;border-color:rgba(61,232,204,.25)}
+.l3 .ls-name{color:#ff8055}.l3 .ls-tag{color:#ff8055;border-color:rgba(255,128,85,.25)}
+.l4 .ls-name{color:#b49dfc}.l4 .ls-tag{color:#b49dfc;border-color:rgba(180,157,252,.25)}
+.l5 .ls-name{color:#f87171}.l5 .ls-tag{color:#f87171;border-color:rgba(248,113,113,.25)}
+.l6 .ls-name{color:#86efac}.l6 .ls-tag{color:#86efac;border-color:rgba(134,239,172,.25)}
+.radar-side{display:flex;flex-direction:column;align-items:center;gap:1rem}
+#c-radar{width:100%;max-width:420px;aspect-ratio:1}
+.radar-caption{font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--dim);letter-spacing:.1em;text-align:center}
+
+/* ── SAMPLES ── */
+.samples-sec{background:var(--surface);border-bottom:1px solid var(--edge)}
+.samples-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--edge);margin-top:3rem}
+@media(max-width:900px){.samples-grid{grid-template-columns:1fr}}
+.sc{padding:2.5rem 2rem;border-right:1px solid var(--edge);position:relative;overflow:hidden;transition:background .22s;cursor:default}
+.sc:last-child{border-right:none}
+@media(max-width:900px){.sc{border-right:none;border-bottom:1px solid var(--edge)}}
+.sc:hover{background:rgba(255,255,255,.015)}
+.sc-layer{font-family:'Fragment Mono',monospace;font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:.5rem;margin-bottom:1.2rem}
+.sc-bar{height:2px;width:18px;border-radius:1px}
+.sc-text{font-family:'Playfair Display',serif;font-size:.96rem;font-style:italic;line-height:1.76;color:var(--text);margin-bottom:1.4rem}
+.sc-meta{font-family:'Fragment Mono',monospace;font-size:.55rem;color:var(--dim);margin-bottom:.75rem}
+.oq{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--edge2);padding:.28rem .6rem;font-family:'Fragment Mono',monospace;font-size:.55rem}
+.oq-v{font-weight:700}
+.oq-bar{flex:1;height:2px;background:var(--edge);min-width:36px;border-radius:1px;overflow:hidden}
+.oq-fill{height:100%;border-radius:1px;width:0;transition:width 1.5s cubic-bezier(.16,1,.3,1)}
+.sc:nth-child(1) .sc-layer,.sc:nth-child(1) .oq-v{color:#f2cb45}
+.sc:nth-child(1) .sc-bar,.sc:nth-child(1) .oq-fill{background:#f2cb45}
+.sc:nth-child(2) .sc-layer,.sc:nth-child(2) .oq-v{color:#b49dfc}
+.sc:nth-child(2) .sc-bar,.sc:nth-child(2) .oq-fill{background:#b49dfc}
+.sc:nth-child(3) .sc-layer,.sc:nth-child(3) .oq-v{color:#3de8cc}
+.sc:nth-child(3) .sc-bar,.sc:nth-child(3) .oq-fill{background:#3de8cc}
+.samples-fn{margin-top:1.5rem;font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--dim);letter-spacing:.06em}
+
+/* ── CHILD ── */
+.child-sec{background:var(--deep);border-bottom:1px solid var(--edge);overflow:hidden;position:relative}
+.child-bg-word{position:absolute;bottom:-8%;right:-3%;font-family:'Playfair Display',serif;font-size:clamp(10rem,22vw,20rem);font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.035);pointer-events:none;user-select:none;line-height:1;white-space:nowrap}
+.child-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;position:relative;z-index:2}
+@media(max-width:768px){.child-grid{grid-template-columns:1fr;gap:3rem}}
+blockquote{font-family:'Playfair Display',serif;font-size:clamp(1.25rem,2.5vw,1.9rem);font-style:italic;line-height:1.5;color:var(--text);margin:1.8rem 0;padding-left:2rem;position:relative}
+blockquote::before{content:'"';position:absolute;left:0;top:-.8rem;font-size:4.5rem;color:var(--gold);opacity:.28;line-height:1}
+.child-body{color:var(--muted);font-size:.9rem;line-height:1.85}
+.child-body p{margin-bottom:.9rem}
+.child-body strong{color:var(--text);font-weight:500}
+#c-nodes{width:100%;max-width:380px;aspect-ratio:1;display:block;margin:0 auto}
+
+/* ── VIDEO SECTION ── */
+.video-sec{background:var(--void);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);overflow:hidden;position:relative}
+.video-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(233,200,74,.04) 0%,transparent 70%);pointer-events:none}
+.video-header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2rem;margin-bottom:3rem}
+@media(max-width:640px){.video-header{grid-template-columns:1fr}}
+.video-header-right{display:flex;flex-direction:column;gap:.4rem;text-align:right}
+@media(max-width:640px){.video-header-right{text-align:left}}
+.video-header-right p{font-size:.78rem;color:var(--muted);line-height:1.6}
+.video-frame{position:relative;background:var(--deep);border:1px solid var(--edge2);overflow:hidden;aspect-ratio:16/9}
+.video-inner{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+
+/* animated scan grid bg */
+.video-grid-bg{position:absolute;inset:0;overflow:hidden;opacity:.4}
+.video-grid-bg::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(61,232,204,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(61,232,204,.05) 1px,transparent 1px);
+  background-size:48px 48px}
+.video-grid-bg::after{content:'';position:absolute;top:-100%;left:0;right:0;height:60%;
+  background:linear-gradient(to bottom,transparent,rgba(61,232,204,.07),transparent);
+  animation:scan-v 5s linear infinite}
+@keyframes scan-v{from{top:-60%}to{top:100%}}
+
+.video-scan-lines{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px)}
+
+.video-placeholder-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.5rem;text-align:center;padding:2rem}
+.video-play-ring{width:80px;height:80px;border:1.5px solid rgba(233,200,74,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;transition:all .3s;cursor:pointer}
+.video-play-ring:hover{border-color:var(--gold);box-shadow:var(--gld-glow)}
+.video-play-ring::before{content:'';position:absolute;inset:-8px;border:1px solid rgba(233,200,74,.15);border-radius:50%;animation:ring-pulse 3s ease-in-out infinite}
+.video-play-ring::after{content:'';position:absolute;inset:-16px;border:1px solid rgba(233,200,74,.07);border-radius:50%;animation:ring-pulse 3s ease-in-out infinite .6s}
+@keyframes ring-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.5}}
+.video-play-icon{width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:22px solid var(--gold);margin-left:5px}
+.video-title{font-family:'Fragment Mono',monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.video-badge{display:inline-flex;align-items:center;gap:.4rem;font-family:'Fragment Mono',monospace;font-size:.55rem;letter-spacing:.12em;color:var(--cyan);border:1px solid rgba(61,232,204,.25);padding:.25rem .6rem}
+.video-badge-dot{width:4px;height:4px;background:var(--cyan);border-radius:50%;animation:pdot 2s ease-in-out infinite}
+
+/* corner accents */
+.corner{position:absolute;width:20px;height:20px;border-color:rgba(61,232,204,.4);border-style:solid}
+.corner-tl{top:12px;left:12px;border-width:1px 0 0 1px}
+.corner-tr{top:12px;right:12px;border-width:1px 1px 0 0}
+.corner-bl{bottom:12px;left:12px;border-width:0 0 1px 1px}
+.corner-br{bottom:12px;right:12px;border-width:0 1px 1px 0}
+
+/* telemetry strip */
+.video-telemetry{display:flex;gap:2.5rem;padding:.8rem 1.5rem;background:rgba(0,0,0,.4);border-top:1px solid var(--edge);position:relative;z-index:2;flex-wrap:wrap}
+.telem{display:flex;flex-direction:column;gap:.15rem}
+.telem-lbl{font-family:'Fragment Mono',monospace;font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.telem-val{font-family:'Fragment Mono',monospace;font-size:.65rem;color:var(--cyan)}
+.telem-val.gold{color:var(--gold)}
+.telem-val.violet{color:var(--violet)}
+
+/* canvas scraper viz */
+#c-scraper{width:100%;height:100%;position:absolute;inset:0;display:block}
+
+/* ── COLLECTIVE ── */
+.collective-sec{background:var(--void);border-bottom:1px solid var(--edge);position:relative;overflow:hidden}
+.collective-sec::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(233,200,74,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(233,200,74,.028) 1px,transparent 1px);
+  background-size:64px 64px;pointer-events:none}
+.collective-top{display:grid;grid-template-columns:1fr 1fr;gap:5rem;margin-bottom:4rem}
+@media(max-width:768px){.collective-top{grid-template-columns:1fr;gap:2rem}}
+.coll-intro{font-size:.94rem;color:var(--muted);line-height:1.88}
+.coll-intro p{margin-bottom:.9rem}
+.coll-intro strong{color:var(--text);font-weight:500}
+.coll-intro em{color:var(--gold);font-style:italic}
+.coll-stats{display:flex;flex-direction:column;gap:1.4rem;justify-content:flex-end}
+.cs-val{font-family:'Playfair Display',serif;font-size:3.2rem;font-style:italic;color:var(--gold);line-height:1;display:block}
+.cs-lbl{font-family:'Fragment Mono',monospace;font-size:.56rem;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+
+/* ledger */
+.ledger{border:1px solid var(--edge2);overflow:hidden;margin-bottom:3rem}
+.l-head{background:rgba(233,200,74,.05);border-bottom:1px solid var(--edge2);padding:.75rem 1.2rem;display:grid;grid-template-columns:2fr 1fr 1fr 2fr;font-family:'Fragment Mono',monospace;font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.l-row{display:grid;grid-template-columns:2fr 1fr 1fr 2fr;border-bottom:1px solid var(--edge);transition:background .15s;cursor:default}
+.l-row:last-child{border-bottom:none}
+.l-row:hover{background:rgba(255,255,255,.018)}
+.lc{padding:.85rem 1.2rem;font-family:'Fragment Mono',monospace;font-size:.65rem;color:var(--muted);border-right:1px solid var(--edge)}
+.lc:last-child{border-right:none}
+.lc.name{color:var(--text)}.lc.score{color:var(--cyan)}.lc.pts{color:var(--gold)}
+.eq-wrap{padding:.85rem 1.2rem}
+.eq-track{height:3px;background:var(--edge);border-radius:2px;overflow:hidden;margin-bottom:.35rem}
+.eq-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:2px;width:0;transition:width 1.5s cubic-bezier(.16,1,.3,1)}
+.eq-pct{font-family:'Fragment Mono',monospace;font-size:.52rem;color:var(--dim)}
+
+/* enroll */
+.enroll-block{border:1px solid var(--edge2);position:relative;overflow:hidden;background:var(--deep)}
+.enroll-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--cyan),var(--violet),var(--gold),transparent);background-size:300% 100%;animation:e-shine 5s linear infinite}
+@keyframes e-shine{0%{background-position:-300% 0}100%{background-position:300% 0}}
+.enroll-inner{display:grid;grid-template-columns:1fr auto;gap:0}
+@media(max-width:768px){.enroll-inner{grid-template-columns:1fr}}
+.enroll-l{padding:3rem;border-right:1px solid var(--edge)}
+@media(max-width:768px){.enroll-l{border-right:none;border-bottom:1px solid var(--edge);padding:2rem}}
+.e-badge{display:inline-flex;align-items:center;gap:.45rem;font-family:'Fragment Mono',monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(61,232,204,.22);padding:.28rem .65rem;margin-bottom:1.5rem}
+.e-dot{width:4px;height:4px;background:var(--cyan);border-radius:50%;animation:pdot 2.5s ease-in-out infinite}
+.e-title{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,3vw,2.5rem);font-weight:400;line-height:1.12;margin-bottom:.9rem}
+.e-title em{font-style:italic;color:var(--gold)}
+.e-desc{font-size:.83rem;color:var(--muted);line-height:1.78;max-width:480px;margin-bottom:2rem}
+.e-desc strong{color:var(--text);font-weight:500}
+.slots-wrap{max-width:300px}
+.slots-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.45rem}
+.slots-count{font-family:'Fragment Mono',monospace;font-size:.68rem;color:var(--text)}
+.slots-count span{color:var(--gold)}
+.slots-rem{font-family:'Fragment Mono',monospace;font-size:.55rem;color:var(--dim);letter-spacing:.08em}
+.slots-track{height:4px;background:var(--edge);border-radius:2px;overflow:hidden}
+.slots-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:2px;width:0;transition:width 1.8s cubic-bezier(.16,1,.3,1)}
+.enroll-r{padding:3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-width:270px}
+@media(max-width:768px){.enroll-r{padding:2rem}}
+.btn-enroll{width:100%;display:flex;flex-direction:column;align-items:center;gap:.28rem;background:var(--gold);color:#060708;border:none;padding:1.15rem 2rem;cursor:none;transition:all .25s}
+.btn-enroll:hover{background:var(--gold2);box-shadow:var(--gld-glow);transform:translateY(-2px)}
+.be-main{font-family:'Fragment Mono',monospace;font-size:.7rem;font-weight:400;letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+.be-sub{font-family:'Fragment Mono',monospace;font-size:.52rem;color:rgba(6,7,8,.5);letter-spacing:.08em;pointer-events:none}
+.enroll-terms{font-family:'Fragment Mono',monospace;font-size:.52rem;color:var(--dim);letter-spacing:.04em;line-height:1.65;text-align:center}
+
+/* ── MIROFISH ── */
+.miro-sec{background:var(--deep);border-bottom:1px solid var(--edge);position:relative;overflow:hidden}
+.miro-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,232,204,.04) 0%,transparent 65%);pointer-events:none}
+.miro-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+@media(max-width:768px){.miro-grid{grid-template-columns:1fr;gap:3rem}}
+.miro-intro{font-size:.95rem;color:var(--muted);line-height:1.85}
+.miro-intro p{margin-bottom:1rem}
+.miro-intro strong{color:var(--text);font-weight:500}
+.miro-intro em{color:var(--cyan);font-style:italic}
+.miro-kicker{display:inline-flex;align-items:center;gap:.5rem;font-family:'Fragment Mono',monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(61,232,204,.22);padding:.28rem .65rem;margin-bottom:1.5rem}
+.miro-ref{display:flex;align-items:center;gap:.4rem;font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--dim);margin-top:1.5rem;letter-spacing:.08em}
+.miro-ref a{color:var(--cyan);text-decoration:none}
+.miro-ref a:hover{color:var(--text)}
+
+/* pipeline steps */
+.pipeline{display:flex;flex-direction:column;gap:0;border:1px solid var(--edge2)}
+.pipe-step{display:grid;grid-template-columns:2.5rem 1fr;gap:1rem;padding:1.2rem 1.4rem;border-bottom:1px solid var(--edge);position:relative;overflow:hidden;transition:background .2s;cursor:default}
+.pipe-step:last-child{border-bottom:none}
+.pipe-step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;transform:scaleY(0);transform-origin:bottom;transition:transform .3s ease}
+.pipe-step:hover{background:rgba(61,232,204,.03)}
+.pipe-step:hover::before{transform:scaleY(1)}
+.ps-1::before{background:#f2cb45}.ps-2::before{background:#3de8cc}.ps-3::before{background:#b49dfc}.ps-4::before{background:#ff8055}.ps-5::before{background:#86efac}
+.pipe-n{font-family:'Fragment Mono',monospace;font-size:.62rem;color:var(--dim);padding-top:.1rem}
+.pipe-title{font-size:.8rem;font-weight:500;margin-bottom:.25rem}
+.pipe-desc{font-size:.73rem;color:var(--muted);line-height:1.6}
+.pipe-badge{font-family:'Fragment Mono',monospace;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;padding:.15rem .42rem;border:1px solid;display:inline-block;margin-top:.4rem}
+.ps-1 .pipe-title{color:#f2cb45}.ps-1 .pipe-badge{color:#f2cb45;border-color:rgba(242,203,69,.25)}
+.ps-2 .pipe-title{color:#3de8cc}.ps-2 .pipe-badge{color:#3de8cc;border-color:rgba(61,232,204,.25)}
+.ps-3 .pipe-title{color:#b49dfc}.ps-3 .pipe-badge{color:#b49dfc;border-color:rgba(180,157,252,.25)}
+.ps-4 .pipe-title{color:#ff8055}.ps-4 .pipe-badge{color:#ff8055;border-color:rgba(255,128,85,.25)}
+.ps-5 .pipe-title{color:#86efac}.ps-5 .pipe-badge{color:#86efac;border-color:rgba(134,239,172,.25)}
+
+/* integration diagram */
+.integration-diagram{border:1px solid var(--edge2);background:var(--surface);overflow:hidden}
+.id-head{background:rgba(61,232,204,.05);border-bottom:1px solid var(--edge);padding:.75rem 1.2rem;font-family:'Fragment Mono',monospace;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.id-body{padding:1.5rem;display:flex;flex-direction:column;gap:0}
+.id-row{display:flex;align-items:center;gap:0;border-bottom:1px solid var(--edge);padding:.7rem 0}
+.id-row:last-child{border-bottom:none}
+.id-src{flex:0 0 140px;font-family:'Fragment Mono',monospace;font-size:.62rem;color:var(--muted);padding-right:.8rem}
+.id-arrow{flex:0 0 2rem;font-size:.65rem;color:var(--dim)}
+.id-layer{flex:0 0 110px;font-family:'Fragment Mono',monospace;font-size:.62rem;padding:.18rem .5rem;border:1px solid;white-space:nowrap}
+.id-arrow2{flex:0 0 2rem;font-size:.65rem;color:var(--dim)}
+.id-out{font-family:'Fragment Mono',monospace;font-size:.6rem;color:var(--dim);flex:1}
+
+.id-row:nth-child(1) .id-layer{color:#f2cb45;border-color:rgba(242,203,69,.25)}
+.id-row:nth-child(2) .id-layer{color:#3de8cc;border-color:rgba(61,232,204,.25)}
+.id-row:nth-child(3) .id-layer{color:#b49dfc;border-color:rgba(180,157,252,.25)}
+.id-row:nth-child(4) .id-layer{color:#ff8055;border-color:rgba(255,128,85,.25)}
+.id-row:nth-child(5) .id-layer{color:#f87171;border-color:rgba(248,113,113,.25)}
+.id-row:nth-child(6) .id-layer{color:#86efac;border-color:rgba(134,239,172,.25)}
+
+.miro-terminal{margin-top:2rem}
+
+/* ── OSS ── */
+.oss-sec{background:var(--surface);border-bottom:1px solid var(--edge)}
+.oss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--edge);margin-top:3rem;background:var(--edge)}
+@media(max-width:768px){.oss-grid{grid-template-columns:1fr}}
+.oss-cell{background:var(--surface);padding:2rem 1.8rem;transition:background .2s;cursor:default}
+.oss-cell:hover{background:var(--lift)}
+.oss-sym{font-family:'Fragment Mono',monospace;font-size:1.1rem;color:var(--gold);margin-bottom:.75rem}
+.oss-name{font-size:.76rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.35rem;color:var(--text)}
+.oss-desc{font-size:.73rem;color:var(--muted);line-height:1.62;margin-bottom:.75rem}
+.oss-tag{font-family:'Fragment Mono',monospace;font-size:.52rem;color:var(--dim);letter-spacing:.1em}
+
+/* terminal */
+.terminal{background:#040506;border:1px solid var(--edge2);margin-top:2.5rem;overflow:hidden}
+.term-bar{background:#0a0d12;border-bottom:1px solid var(--edge);padding:.55rem 1rem;display:flex;align-items:center;gap:.45rem}
+.td{width:8px;height:8px;border-radius:50%}.td1{background:#ff5f57}.td2{background:#febc2e}.td3{background:#28c840}
+.term-name{margin-left:auto;font-family:'Fragment Mono',monospace;font-size:.52rem;color:var(--dim);letter-spacing:.1em}
+.term-body{padding:1.4rem;font-family:'Fragment Mono',monospace;font-size:.7rem;line-height:2.1;color:#4a5a6a}
+.tp{color:#febc2e}.tc{color:#dde4ed}.to{color:#3de8cc}.tco{color:#2d3a48;font-style:italic}
+.tcur{display:inline-block;width:7px;height:13px;background:#febc2e;animation:cb 1s step-end infinite;vertical-align:text-bottom}
+@keyframes cb{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── FOOTER ── */
+footer{background:var(--void);border-top:1px solid var(--edge);padding:2.5rem clamp(1.5rem,5vw,5rem);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem}
+.f-logo{font-family:'Fragment Mono',monospace;font-size:.72rem;color:var(--gold);text-decoration:none;letter-spacing:.1em}
+.f-center{font-family:'Fragment Mono',monospace;font-size:.55rem;color:var(--dim);letter-spacing:.08em;text-align:center}
+.f-links{display:flex;gap:1.5rem}
+.f-link{font-family:'Fragment Mono',monospace;font-size:.55rem;color:var(--dim);text-decoration:none;letter-spacing:.08em;transition:color .2s}
+.f-link:hover{color:var(--text)}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(4,5,6,.9);backdrop-filter:blur(16px);z-index:800;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--deep);border:1px solid var(--edge2);width:100%;max-width:560px;max-height:90svh;overflow-y:auto;position:relative;transform:translateY(24px) scale(.97);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.modal-bg.open .modal{transform:none}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--cyan),transparent)}
+.m-head{padding:2rem 2rem 1.4rem;border-bottom:1px solid var(--edge);position:sticky;top:0;background:var(--deep);z-index:2}
+.m-toprow{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+.m-ey{font-family:'Fragment Mono',monospace;font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.m-x{background:none;border:1px solid var(--edge);color:var(--muted);width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;font-family:'Fragment Mono',monospace;font-size:.62rem}
+.m-x:hover{border-color:var(--text);color:var(--text)}
+.m-title{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:400;color:var(--text);margin-bottom:.28rem}
+.m-sub{font-size:.76rem;color:var(--muted)}
+.m-body{padding:2rem;display:flex;flex-direction:column;gap:1.3rem}
+.fg{display:flex;flex-direction:column;gap:.45rem}
+.fl{font-family:'Fragment Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text)}
+.fh{color:var(--dim);text-transform:none;letter-spacing:0;font-size:.56rem}
+.fr{color:var(--gold)}
+.fi{font-family:'Fragment Mono',monospace;font-size:.7rem;background:var(--surface);border:1px solid var(--edge2);color:var(--text);padding:.72rem 1rem;outline:none;transition:border-color .2s;resize:none;width:100%;line-height:1.6}
+.fi:focus{border-color:var(--gold)}
+.fi::placeholder{color:var(--dim)}
+.fi-ta{min-height:96px}
+.oq-live{font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--cyan);min-height:1.1em;letter-spacing:.04em}
+.m-foot{padding:1.4rem 2rem 2rem;border-top:1px solid var(--edge);display:flex;flex-direction:column;gap:.75rem}
+.m-fine{font-family:'Fragment Mono',monospace;font-size:.53rem;color:var(--dim);line-height:1.65;letter-spacing:.04em}
+.btn-sub{font-family:'Fragment Mono',monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;background:var(--gold);color:#060708;border:none;padding:.82rem 2rem;cursor:none;align-self:flex-end;transition:all .25s}
+.btn-sub:hover{background:var(--gold2);box-shadow:var(--gld-glow)}
+.btn-sub:disabled{opacity:.35}
+.m-ok{display:none;flex-direction:column;align-items:center;gap:1.1rem;padding:3.5rem 2rem;text-align:center}
+.ms-ico{font-size:2.5rem;color:var(--cyan);animation:ms-pop .55s cubic-bezier(.16,1,.3,1)}
+@keyframes ms-pop{from{transform:scale(0) rotate(-90deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.ms-t{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:400;font-style:italic;color:var(--text)}
+.ms-p{font-size:.8rem;color:var(--muted);line-height:1.78;max-width:360px}
+.ms-pos{font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--gold);letter-spacing:.1em}
+
+/* ── REVEAL / PARALLAX ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+.reveal-2{transition-delay:.12s}.reveal-3{transition-delay:.24s}.reveal-4{transition-delay:.36s}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="n-logo"><span class="n-logo-dot"></span>OBSERVER<em>.LAB</em></a>
+  <div class="n-right">
+    <a href="#experiment" class="n-link">Experiment</a>
+    <a href="#why" class="n-link">Why</a>
+    <a href="#layers" class="n-link">Layers</a>
+    <a href="#demo" class="n-link">Demo</a>
+    <a href="#mirofish" class="n-link">MiroFish</a>
+    <a href="#collective" class="n-link">Collective</a>
+    <div class="n-status"><span class="n-status-dot"></span>Lab Active</div>
+    <a href="https://github.com" class="n-gh">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left reveal" data-parallax data-speed="0.04">
+    <div class="hero-eyebrow"><span class="hero-eyebrow-line"></span><span>open ai lab · v0.1.0-alpha</span></div>
+    <h1>
+      Clean data.<br>
+      <span class="gold">Better models.</span>
+      No<br>
+      <span class="ghost">copyright crisis.</span>
+    </h1>
+    <p class="hero-p">An open experiment in <em>observational AI training</em> — the model sees the real world, but trains on <em>human descriptions</em> of what it observes. Provably clean data by construction. And possibly a better signal. We're testing that hypothesis now.</p>
+    <div class="hero-btns">
+      <a href="#collective" class="btn-primary">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        Join the Collective
+      </a>
+      <a href="#experiment" class="btn-outline">Read the experiment ↓</a>
+    </div>
+    <div class="hero-meta">
+      <div class="hm"><span class="hm-v">6</span><span class="hm-l">Observation Layers</span></div>
+      <div class="hm"><span class="hm-v">0©</span><span class="hm-l">Copyright Risk</span></div>
+      <div class="hm"><span class="hm-v">24</span><span class="hm-l">Cohort 01 Places</span></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <canvas id="c-hero"></canvas>
+    <div class="hero-float-tags">
+      <span class="hft">factual</span>
+      <span class="hft">emotional</span>
+      <span class="hft">structural</span>
+      <span class="hft">poetic</span>
+      <span class="hft">metaphorical</span>
+      <span class="hft">comparative</span>
+    </div>
+    <div class="scroll-cue"><span>scroll</span><div class="scroll-cue-line"></div></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap"><div class="ticker-inner">
+  <span class="ti">OBSERVE · NOT COPY —</span><span class="ti"><b>CLEAN DATA</b> BY CONSTRUCTION —</span>
+  <span class="ti">ZERO © RISK —</span><span class="ti">DESCRIPTION · NOT EXTRACTION —</span>
+  <span class="ti"><b>OPEN SOURCE</b> EXPERIMENT —</span><span class="ti">LoRA FINE-TUNING —</span>
+  <span class="ti">LAYERED ANNOTATION —</span><span class="ti"><b>OBSERVER COLLECTIVE</b> —</span>
+  <span class="ti">EQUITY FOR CONTRIBUTION —</span><span class="ti"><b>COHORT 01</b> OPEN —</span>
+  <span class="ti">OBSERVE · NOT COPY —</span><span class="ti"><b>CLEAN DATA</b> BY CONSTRUCTION —</span>
+  <span class="ti">ZERO © RISK —</span><span class="ti">DESCRIPTION · NOT EXTRACTION —</span>
+  <span class="ti"><b>OPEN SOURCE</b> EXPERIMENT —</span><span class="ti">LoRA FINE-TUNING —</span>
+  <span class="ti">LAYERED ANNOTATION —</span><span class="ti"><b>OBSERVER COLLECTIVE</b> —</span>
+  <span class="ti">EQUITY FOR CONTRIBUTION —</span><span class="ti"><b>COHORT 01</b> OPEN —</span>
+</div></div>
+
+<!-- WHAT -->
+<section class="what-sec sec" id="experiment">
+  <div class="sec-inner">
+    <div class="label">the experiment</div>
+    <h2 class="reveal">The industry has a data problem.<br><em>We're testing a fix.</em></h2>
+    <div class="what-grid reveal reveal-2">
+      <div class="what-l">
+        <div class="what-body">
+          <p>The AI industry has a data problem it isn't talking about honestly. Models are trained on scraped content — code, text, images, film frames — extracted without consent and used without compensation. The lawsuits are already here. The regulatory pressure is building. And the data itself may be worse than we think: noisy, unstructured, filled with the wrong signal.</p>
+          <p>Observer Lab is building a different approach. The model <em>does</em> observe the real world — websites, code, visual work, objects. But what it <strong>trains on is the human's layered description</strong> of that observation. Not the raw extraction. The description. This produces training data that is <strong>provably clean</strong> — no scraped code, no screenshots, no copied text, no film frames, no graphical assets — and potentially richer as a learning signal.</p>
+          <p>There's a second, more interesting hypothesis here: that <strong>learning to observe may be a missing capability</strong> in current models. Not just a compliance workaround — a genuinely better way to train. We're testing that. The benchmarks will tell us whether we're right.</p>
+          <p>We're fine-tuning small open-weight models using LoRA and publishing every result. Benchmarks, failures, surprises. All public, always.</p>
+        </div>
+      </div>
+      <div class="what-r">
+        <div class="wc"><div class="wc-tag">The value proposition</div><p><strong>Provably clean training data.</strong> No scraped code, no copied content, no consent violations. Built this way from the start — not filtered after the fact.</p></div>
+        <div class="wc"><div class="wc-tag">The second hypothesis</div><p>Observational training data may not just be <em>cleaner</em> — it may be <em>better</em>. The ability to learn from observing the world might be a missing piece in how we train models today.</p></div>
+        <div class="wc"><div class="wc-tag">The honest position</div><p>This costs more to produce than scraping. We're testing whether that cost is worth it. Benchmarks will show. <strong>We publish everything, including null results.</strong></p></div>
+        <div class="wc"><div class="wc-tag">Current status</div><p>v0.1.0-alpha. <strong>Cohort 01 enrolling.</strong> First LoRA adapters in training. Benchmarks arriving.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LAYERS -->
+<section class="value-sec sec" id="why">
+  <div class="sec-inner">
+    <div class="label">why this matters</div>
+
+    <p class="value-statement reveal">
+      The AI industry has a copyright crisis and a quality problem.
+      <em>They're the same problem.</em>
+      Training on scraped content is not just legally fragile —
+      it may be producing models that have consumed everything
+      and <strong>understood nothing.</strong>
+    </p>
+
+    <div class="value-grid reveal reveal-2">
+      <div class="vcard vcard-1">
+        <div class="vcard-num">value 01 / legal clarity</div>
+        <h3 class="vcard-title">Clean data.<br><em>No asterisks.</em></h3>
+        <p class="vcard-body">
+          Every major AI lab is facing copyright litigation right now. Training datasets built from scraping are legally contested territory — and the lawsuits are not going away.
+          Observer Lab's training data is <strong>provably clean by construction</strong>: it consists entirely of human-authored descriptions. No one can claim ownership of a description of their work that someone else wrote. The data lineage is transparent and auditable from the first submission.
+        </p>
+        <p class="vcard-footnote">// yes, this costs more to produce than scraping. we think that's the point.</p>
+      </div>
+      <div class="vcard vcard-2">
+        <div class="vcard-num">value 02 / training quality</div>
+        <h3 class="vcard-title">Better signal.<br><em>We're testing it.</em></h3>
+        <p class="vcard-body">
+          Raw scraped data is noisy, unstructured, and stripped of the human context that makes content meaningful. A description of a piece of code — what it does, how it feels to use, what it reminds you of, why it's elegant or clumsy — may carry <strong>more learning signal per token</strong> than the code itself.
+          We don't know yet. The benchmarks will tell us. But the hypothesis is serious: observational training data might be a missing piece in how models learn to reason, not just recall.
+        </p>
+        <p class="vcard-footnote">// first LoRA comparisons vs. base models publishing soon.</p>
+      </div>
+      <div class="vcard vcard-3">
+        <div class="vcard-num">value 03 / missing capability</div>
+        <h3 class="vcard-title">Learning to <em>observe.</em><br>Not just remember.</h3>
+        <p class="vcard-body">
+          Current models are extraordinary at recall. They are noticeably weaker at genuine perception — the ability to describe something they see with depth, nuance, and feeling, across multiple layers of meaning simultaneously.
+          Teaching a model to observe the way a skilled human does — factually, structurally, comparatively, metaphorically, emotionally, poetically — might be the difference between a model that <strong>knows things</strong> and one that <strong>understands them.</strong>
+        </p>
+        <p class="vcard-footnote">// this is the speculative bet. the other two values hold regardless.</p>
+      </div>
+    </div>
+
+    <!-- Cost / quality comparison bars -->
+    <div class="reveal reveal-2">
+      <div class="label" style="margin-bottom:1rem">cost vs. value comparison</div>
+      <div class="cost-bar-wrap" id="cost-bars">
+        <div style="font-family:'Fragment Mono',monospace;font-size:.58rem;color:var(--dim);letter-spacing:.1em;margin-bottom:.8rem">// relative to standard web scraping pipeline</div>
+        <div class="cost-bar-row">
+          <span class="cost-bar-label">Data creation cost</span>
+          <div class="cost-bar-track"><div class="cost-bar-fill cbf-1" data-w="88"></div></div>
+          <span class="cost-bar-val cbv-1">High</span>
+        </div>
+        <div class="cost-bar-row">
+          <span class="cost-bar-label">Legal risk</span>
+          <div class="cost-bar-track"><div class="cost-bar-fill cbf-2" data-w="4"></div></div>
+          <span class="cost-bar-val cbv-2">None</span>
+        </div>
+        <div class="cost-bar-row">
+          <span class="cost-bar-label">Data provenance</span>
+          <div class="cost-bar-track"><div class="cost-bar-fill cbf-3" data-w="98"></div></div>
+          <span class="cost-bar-val cbv-3">Full</span>
+        </div>
+        <div class="cost-bar-row">
+          <span class="cost-bar-label">Depth per sample</span>
+          <div class="cost-bar-track"><div class="cost-bar-fill cbf-3" data-w="92"></div></div>
+          <span class="cost-bar-val cbv-3">6 layers</span>
+        </div>
+        <div class="cost-bar-row">
+          <span class="cost-bar-label">Training signal quality</span>
+          <div class="cost-bar-track"><div class="cost-bar-fill cbf-2" data-w="0" data-w-pending="??" style="background:var(--dim)"></div></div>
+          <span class="cost-bar-val" style="color:var(--dim);font-family:'Fragment Mono',monospace;font-size:.58rem">TBD</span>
+        </div>
+        <p style="font-family:'Fragment Mono',monospace;font-size:.56rem;color:var(--dim);letter-spacing:.06em;margin-top:.8rem">// training signal quality is what we're measuring. everything else is already true.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LAYERS -->
+<section class="layers-sec sec" id="layers">
+  <div class="sec-inner">
+    <div class="label">data architecture</div>
+    <h2 class="reveal">Six layers of<br><em>perception.</em></h2>
+    <div class="layers-grid reveal reveal-2">
+      <div>
+        <p class="layers-intro">Every submitted observation is structured across six perceptual layers. Each captures a different dimension of human understanding. A model trained across all six builds depth — the way a person does, not a search engine.</p>
+        <div class="ls">
+          <div class="ls-item l1"><span class="ls-n">01</span><div><span class="ls-name">Factual</span><span class="ls-desc">What the thing is. Measurable, verifiable, real.</span></div><span class="ls-tag">foundation</span></div>
+          <div class="ls-item l2"><span class="ls-n">02</span><div><span class="ls-name">Structural</span><span class="ls-desc">How it's organized. Patterns, hierarchy, form.</span></div><span class="ls-tag">architecture</span></div>
+          <div class="ls-item l3"><span class="ls-n">03</span><div><span class="ls-name">Comparative</span><span class="ls-desc">What it resembles. Calibration through contrast.</span></div><span class="ls-tag">reference</span></div>
+          <div class="ls-item l4"><span class="ls-n">04</span><div><span class="ls-name">Metaphorical</span><span class="ls-desc">What it stands for. The conceptual frame.</span></div><span class="ls-tag">abstraction</span></div>
+          <div class="ls-item l5"><span class="ls-n">05</span><div><span class="ls-name">Emotional</span><span class="ls-desc">How it feels. The affective human response.</span></div><span class="ls-tag">resonance</span></div>
+          <div class="ls-item l6"><span class="ls-n">06</span><div><span class="ls-name">Poetic</span><span class="ls-desc">What it evokes. Language beyond description.</span></div><span class="ls-tag">transcendence</span></div>
+        </div>
+      </div>
+      <div class="radar-side">
+        <canvas id="c-radar" width="420" height="420"></canvas>
+        <p class="radar-caption">// observation depth score — animates live as layers fill</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAMPLES -->
+<section class="samples-sec sec">
+  <div class="sec-inner">
+    <div class="label">sample training data</div>
+    <h2 class="reveal">The same object.<br><em>Three passes.</em> One model.</h2>
+    <div class="samples-grid reveal reveal-2">
+      <div class="sc">
+        <div class="sc-layer"><div class="sc-bar"></div>Factual + Structural · pass 01</div>
+        <div class="sc-text">"A ceramic bowl, 18cm diameter, unglazed interior, wheel-thrown. The walls thin progressively from base to rim. Three small indentations near the foot ring — marks where the trimming tool changed angle."</div>
+        <div class="sc-meta">object / ceramics / open-license reference</div>
+        <div class="oq"><span class="oq-v">72</span><div class="oq-bar"><div class="oq-fill" data-w="72"></div></div><span style="font-family:'Fragment Mono',monospace;font-size:.52rem;color:var(--dim)">/ 100</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-layer"><div class="sc-bar"></div>Emotional + Metaphorical · pass 02</div>
+        <div class="sc-text">"It holds like a question posed with both hands. The weight is exactly the weight of something unfinished — not fragile, but careful. The kind of object that makes you slow down."</div>
+        <div class="sc-meta">same bowl / second pass / observer: founder</div>
+        <div class="oq"><span class="oq-v">88</span><div class="oq-bar"><div class="oq-fill" data-w="88"></div></div><span style="font-family:'Fragment Mono',monospace;font-size:.52rem;color:var(--dim)">/ 100</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-layer"><div class="sc-bar"></div>Comparative + Poetic · pass 03</div>
+        <div class="sc-text">"Less like pottery, more like a decision. Similar to how a sentence that ends without a period keeps going in the reader's head. The bowl doesn't close. It waits."</div>
+        <div class="sc-meta">same bowl / third pass / observer: founder</div>
+        <div class="oq"><span class="oq-v">96</span><div class="oq-bar"><div class="oq-fill" data-w="96"></div></div><span style="font-family:'Fragment Mono',monospace;font-size:.52rem;color:var(--dim)">/ 100</span></div>
+      </div>
+    </div>
+    <p class="samples-fn reveal">// the model trains on the distance between these three descriptions. that gap is the signal.</p>
+  </div>
+</section>
+
+<!-- CHILD -->
+<section class="child-sec sec">
+  <div class="child-bg-word" data-parallax data-speed="0.06" aria-hidden="true">observe</div>
+  <div class="sec-inner">
+    <div class="label">the philosophy</div>
+    <div class="child-grid reveal">
+      <div>
+        <h2>The model is a <em>child.</em><br>We are its teachers.</h2>
+        <blockquote>We don't hand a child an encyclopedia and say memorize this. We take them outside, point at the sky, and say — watch how the color changes just before rain.</blockquote>
+        <div class="child-body">
+          <p>Intelligence develops through <strong>guided observation</strong>, not data consumption. The model looks at the real world — code, websites, objects, visual work. But it <strong>trains on how a human describes what they see</strong>, not on the raw thing itself.</p>
+          <p>No extracted code. No screenshots used as training data. No copied text, no film frames, no graphical assets. The training signal is the <em>derived description</em> — layered, felt, compared, made poetic.</p>
+          <p>The Observer Collective is the teaching faculty — <strong>designers, writers, artists, makers</strong> who describe what they observe with precision and feeling. They earn equity in the system they're building.</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center">
+        <canvas id="c-nodes" width="380" height="380"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO / DEMO SECTION -->
+<section class="video-sec sec" id="demo">
+  <div class="sec-inner">
+    <div class="video-header">
+      <div>
+        <div class="label">scraper in action</div>
+        <h2 class="reveal">Watch the <em>observer</em><br>scrape the world.</h2>
+      </div>
+      <div class="video-header-right reveal reveal-2">
+        <p>The observability scraper looks at the real world — websites, code, objects, visual work — and captures what it observes as structured description. No raw code extracted. No screenshots stored. No content copied. Only the derived annotation of what was seen.</p>
+        <p style="color:var(--dim);font-size:.72rem;font-family:'Fragment Mono',monospace;letter-spacing:.06em;margin-top:.4rem">// drop your recording here when ready</p>
+      </div>
+    </div>
+
+    <div class="video-frame reveal reveal-2">
+      <!-- Animated background canvas — shows while no video is loaded -->
+      <canvas id="c-scraper"></canvas>
+
+      <!-- Grid bg decoration -->
+      <div class="video-grid-bg"></div>
+      <div class="video-scan-lines"></div>
+
+      <!-- Corner accents -->
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-tr"></div>
+      <div class="corner corner-bl"></div>
+      <div class="corner corner-br"></div>
+
+      <!-- Placeholder content — remove/replace with <video> tag -->
+      <div class="video-inner">
+        <div class="video-placeholder-content">
+          <div class="video-play-ring" onclick="alert('Add your video file to replace this placeholder — swap with <video> tag')">
+            <div class="video-play-icon"></div>
+          </div>
+          <p class="video-title">Observer Scraper — Walkthrough Demo</p>
+          <div class="video-badge"><span class="video-badge-dot"></span>Recording In Progress</div>
+        </div>
+      </div>
+
+      <!-- Telemetry strip -->
+      <div class="video-telemetry">
+        <div class="telem"><span class="telem-lbl">Mode</span><span class="telem-val">OBSERVE</span></div>
+        <div class="telem"><span class="telem-lbl">Target</span><span class="telem-val gold" id="v-target">—</span></div>
+        <div class="telem"><span class="telem-lbl">Layers Active</span><span class="telem-val violet" id="v-layers">0 / 6</span></div>
+        <div class="telem"><span class="telem-lbl">OQ Score</span><span class="telem-val" id="v-oq">—</span></div>
+        <div class="telem"><span class="telem-lbl">© Risk</span><span class="telem-val" style="color:#22c55e">NONE</span></div>
+        <div class="telem"><span class="telem-lbl">Status</span><span class="telem-val" id="v-status">awaiting</span></div>
+      </div>
+    </div>
+
+    <!-- How to replace with actual video -->
+    <div style="margin-top:1.2rem;font-family:'Fragment Mono',monospace;font-size:.6rem;color:var(--dim);letter-spacing:.06em;line-height:1.8">
+      // to add your recording: replace the canvas + placeholder with: &lt;video src="your-demo.mp4" controls autoplay muted loop style="width:100%;height:100%;object-fit:cover"&gt;&lt;/video&gt;
+    </div>
+  </div>
+</section>
+
+<!-- COLLECTIVE -->
+<section class="collective-sec sec" id="collective">
+  <div class="sec-inner">
+    <div class="label">the observer collective</div>
+
+    <div class="collective-top">
+      <div>
+        <h2 class="reveal">Observe the world.<br><em>Help train it.</em></h2>
+        <div class="coll-intro reveal reveal-2">
+          <p>The Observer Collective is the group of humans who teach the model to see. You observe something — a piece of code, a visual work, an object, a website — and describe it across as many layers as you can reach. Factual. Structural. Emotional. Poetic.</p>
+          <p>That description becomes training data. <strong>Your observation becomes signal.</strong></p>
+          <p>Contributors earn a stake in what we're building together. The exact model for how that works is still being designed — we'll be transparent as it takes shape. What we know: <em>quality matters more than quantity</em>, and the people who show up early will be the ones most rewarded.</p>
+        </div>
+      </div>
+      <div class="coll-stats reveal reveal-3">
+        <div><span class="cs-val">Cohort 01</span><span class="cs-lbl">First observers — limited seats</span></div>
+        <div><span class="cs-val">6</span><span class="cs-lbl">Observation layers</span></div>
+        <div><span class="cs-val">Open</span><span class="cs-lbl">Applications now</span></div>
+      </div>
+    </div>
+
+    <div class="enroll-block reveal">
+      <div class="enroll-inner">
+        <div class="enroll-l">
+          <div class="e-badge"><span class="e-dot"></span>Cohort 01 — Enrollment Open Now</div>
+          <h3 class="e-title">Register your interest.<br><em>Hold your place.</em></h3>
+          <p class="e-desc">We're looking for designers, writers, artists, developers, and makers who describe the world with precision and feeling. Tell us who you are and what you make. The exact terms of contribution and ownership will be shared with Cohort 01 first.</p>
+          <div class="slots-wrap">
+            <div class="slots-top"><span class="slots-count"><span id="slots-n">11</span> of 24 places reserved</span><span class="slots-rem">13 remaining</span></div>
+            <div class="slots-track"><div class="slots-fill" id="slots-bar"></div></div>
+          </div>
+        </div>
+        <div class="enroll-r">
+          <button class="btn-enroll" onclick="openModal()">
+            <span class="be-main">→ Register interest</span>
+            <span class="be-sub">Cohort 01 · first come, first in</span>
+          </button>
+          <p class="enroll-terms">// no commitment required.<br>we'll be in touch with full details.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MIROFISH INTEGRATION -->
+<section class="miro-sec sec" id="mirofish">
+  <div class="sec-inner">
+    <div class="label">knowledge graph synthesis</div>
+    <h2 class="reveal">Connecting the layers<br>into a <em>training graph.</em></h2>
+    <div class="miro-grid">
+      <div class="reveal">
+        <div class="miro-kicker">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+          open source · GraphRAG · knowledge graph synthesis
+        </div>
+        <div class="miro-intro">
+          <p>We're using <strong>GraphRAG</strong> — an open-source pipeline that extracts entities and relationships from documents and builds a structured knowledge graph — to connect observations across all six layers into a unified training source.</p>
+          <p>Instead of treating each annotation as a standalone data point, GraphRAG lets us ask: <em>what entities appear across multiple observations?</em> What connects a factual description of one object to a metaphorical description of another? Those cross-layer, cross-subject connections are a richer training signal than any single annotation pass can produce.</p>
+          <p>The observation layers become graph nodes. Their relationships become edges. The training set is synthesized from the graph — not assembled by hand. This is the <strong>seventh layer</strong>: the relational structure that ties everything together.</p>
+        </div>
+        <div class="miro-ref">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <a href="https://github.com/666ghj/MiroFish" target="_blank">MiroFish (GraphRAG engine)</a>
+          <span>·</span>
+          <a href="https://github.com/nikmcfly/MiroFish-Offline" target="_blank">Offline fork</a>
+          <span>·</span>
+          <a href="https://microsoft.github.io/graphrag/" target="_blank">Microsoft GraphRAG</a>
+        </div>
+      </div>
+
+      <div class="reveal reveal-2">
+        <div class="pipeline">
+          <div class="pipe-step ps-1">
+            <span class="pipe-n">01</span>
+            <div>
+              <div class="pipe-title">Seed Extraction</div>
+              <div class="pipe-desc">The scraper observes real-world sources — websites, code, objects — and generates structured description seeds. MiroFish's entity extractor then runs over those descriptions, pulling entities, relationships, and concepts into a knowledge graph.</div>
+              <span class="pipe-badge">graphrag · entity_extractor.py</span>
+            </div>
+          </div>
+          <div class="pipe-step ps-2">
+            <span class="pipe-n">02</span>
+            <div>
+              <div class="pipe-title">Graph Build</div>
+              <div class="pipe-desc">Neo4j or KuzuDB stores the extracted knowledge. Individual observation layers (factual, structural, metaphorical) become nodes. Their relationships become edges. The graph is the unified truth.</div>
+              <span class="pipe-badge">neo4j · graph_builder.py</span>
+            </div>
+          </div>
+          <div class="pipe-step ps-3">
+            <span class="pipe-n">03</span>
+            <div>
+              <div class="pipe-title">Cross-layer Synthesis</div>
+              <div class="pipe-desc">GraphRAG queries connect observations across layers and subjects. An emotional description of Object A can be linked to a structural description of Object B that shares entities — revealing cross-domain training signal.</div>
+              <span class="pipe-badge">graphrag · graph_tools.py</span>
+            </div>
+          </div>
+          <div class="pipe-step ps-4">
+            <span class="pipe-n">04</span>
+            <div>
+              <div class="pipe-title">Training Set Generation</div>
+              <div class="pipe-desc">The ReportAgent pattern is repurposed: instead of predicting events, it synthesizes graph-connected observations into structured instruction-tuning pairs. The training set emerges from the graph, not from individual annotations.</div>
+              <span class="pipe-badge">report_agent.py → alpaca/sharegpt</span>
+            </div>
+          </div>
+          <div class="pipe-step ps-5">
+            <span class="pipe-n">05</span>
+            <div>
+              <div class="pipe-title">LoRA Fine-tuning</div>
+              <div class="pipe-desc">The graph-connected dataset feeds into Unsloth + LoRA. The model learns not just from individual observations but from the relationships between them — a structurally richer signal than any flat annotation pipeline.</div>
+              <span class="pipe-badge">unsloth · lora · open weights</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Integration mapping -->
+    <div style="margin-top:4rem">
+      <div class="label">data layer mapping</div>
+      <h2 class="reveal" style="font-size:clamp(1.4rem,2.5vw,2.2rem)">Observer layers <em>→</em> graph nodes</h2>
+      <div class="integration-diagram reveal reveal-2">
+        <div class="id-head">// how MiroFish mechanisms connect to Observer Lab's six layers</div>
+        <div class="id-body">
+          <div class="id-row"><span class="id-src">scraper metadata</span><span class="id-arrow">→</span><span class="id-layer">Factual</span><span class="id-arrow2">→</span><span class="id-out">entity nodes: name, type, dimensions, properties</span></div>
+          <div class="id-row"><span class="id-src">DOM tree analysis</span><span class="id-arrow">→</span><span class="id-layer">Structural</span><span class="id-arrow2">→</span><span class="id-out">relationship edges: parent-child, contains, precedes</span></div>
+          <div class="id-row"><span class="id-src">cross-observation links</span><span class="id-arrow">→</span><span class="id-layer">Comparative</span><span class="id-arrow2">→</span><span class="id-out">similarity edges: resembles, contrasts, shares-property</span></div>
+          <div class="id-row"><span class="id-src">human annotation text</span><span class="id-arrow">→</span><span class="id-layer">Metaphorical</span><span class="id-arrow2">→</span><span class="id-out">concept nodes: abstract ideas extracted via LLM</span></div>
+          <div class="id-row"><span class="id-src">observer sentiment</span><span class="id-arrow">→</span><span class="id-layer">Emotional</span><span class="id-arrow2">→</span><span class="id-out">affective edges: evokes, feels-like, resonates-with</span></div>
+          <div class="id-row"><span class="id-src">poetic description</span><span class="id-arrow">→</span><span class="id-layer">Poetic</span><span class="id-arrow2">→</span><span class="id-out">language nodes: rare tokens, imagery, evocation patterns</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech stack terminal -->
+    <div class="miro-terminal reveal reveal-2">
+      <div class="terminal">
+        <div class="term-bar"><div class="td td1"></div><div class="td td2"></div><div class="td td3"></div><span class="term-name">observer-lab + mirofish — integration</span></div>
+        <div class="term-body">
+          <div><span class="tco"># 1. run observer scraper to collect seed data</span></div>
+          <div><span class="tp">$</span> <span class="tc">python observe.py --subject "ceramic bowl" --layers all --export seeds/</span></div>
+          <div>&nbsp;</div>
+          <div><span class="tco"># 2. feed seeds into MiroFish's GraphRAG entity extractor</span></div>
+          <div><span class="tp">$</span> <span class="tc">git clone https://github.com/nikmcfly/MiroFish-Offline && cd MiroFish-Offline</span></div>
+          <div><span class="tp">$</span> <span class="tc">python -m graph_builder --input ../seeds/ --output graphs/bowl.json</span></div>
+          <div>&nbsp;</div>
+          <div><span class="tco"># 3. query graph for cross-layer training pairs</span></div>
+          <div><span class="tp">$</span> <span class="tc">python synthesize_training.py --graph graphs/bowl.json --format alpaca</span></div>
+          <div>&nbsp;</div>
+          <div><span class="to">Generated 847 instruction pairs · 6 layer types · 23 entity relationships</span></div>
+          <div><span class="to">Cross-layer connections found: 142 · Quality threshold 80+ OQ: 634 pairs</span></div>
+          <div><span class="to">→ dataset/bowl_training_v1.jsonl ready for LoRA fine-tuning</span></div>
+          <div><span class="tp">$</span> <span class="tcur"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OSS -->
+<section class="oss-sec sec">
+  <div class="sec-inner">
+    <div class="label">open source</div>
+    <h2 class="reveal">The scraper is open.<br><em>More as it's ready.</em></h2>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--edge2);margin-top:3rem;background:var(--edge2)" class="reveal reveal-2">
+      <div class="oss-cell" style="border-right:1px solid var(--edge2)">
+        <div class="oss-sym">⬡</div>
+        <div class="oss-name">The Observability Scraper</div>
+        <div class="oss-desc">The core tool. Observes real-world sources — websites, code, objects — and outputs structured description seeds. No raw content extracted, no screenshots, no copied text. This is what we're starting with.</div>
+        <div class="oss-tag">github.com/observer-lab/scraper · MIT</div>
+      </div>
+      <div class="oss-cell" style="background:var(--deep)">
+        <div class="oss-sym" style="color:var(--dim)">◌</div>
+        <div class="oss-name" style="color:var(--muted)">More coming</div>
+        <div class="oss-desc" style="color:var(--dim)">The annotation schema, quality scorer, training pipeline, and datasets will be open-sourced as they're built and tested. We'll share what works — and what doesn't — as we go.</div>
+        <div class="oss-tag" style="color:var(--dim)">// not yet · watch this space</div>
+      </div>
+    </div>
+
+    <div class="terminal reveal reveal-2">
+      <div class="term-bar"><div class="td td1"></div><div class="td td2"></div><div class="td td3"></div><span class="term-name">observer-lab — zsh</span></div>
+      <div class="term-body">
+        <div><span class="tp">$</span> <span class="tc">git clone https://github.com/observer-lab/scraper</span></div>
+        <div style="color:#2d3a48">Cloning into 'scraper'... done.</div>
+        <div>&nbsp;</div>
+        <div><span class="tp">$</span> <span class="tc">python observe.py --subject "ceramic bowl" --layers all</span></div>
+        <div><span class="tco"># describe what you observe — the scraper structures it, not copies it</span></div>
+        <div>&nbsp;</div>
+        <div><span class="to">Observation recorded · 6 layers active · structured description exported</span></div>
+        <div><span class="tp">$</span> <span class="tcur"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="#" class="f-logo">OBSERVER.LAB</a>
+  <p class="f-center">open experiment · not a product · v0.1.0-alpha · 2025</p>
+  <div class="f-links">
+    <a href="https://github.com" class="f-link">GitHub</a>
+    <a href="https://huggingface.co" class="f-link">HuggingFace</a>
+    <a href="#" class="f-link">Contact</a>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target.id==='modal-bg')closeModal()">
+  <div class="modal">
+    <div class="m-head">
+      <div class="m-toprow">
+        <span class="m-ey">Observer Collective — Cohort 01</span>
+        <button class="m-x" onclick="closeModal()">✕</button>
+      </div>
+      <h3 class="m-title">Register your interest</h3>
+      <p class="m-sub">Cohort 01 — tell us who you are and what you make.</p>
+    </div>
+    <div id="form-wrap">
+      <div class="m-body">
+        <div class="fg"><label class="fl">Name <span class="fr">*</span></label><input class="fi" id="f-name" type="text" placeholder="your name"></div>
+        <div class="fg"><label class="fl">Email <span class="fr">*</span></label><input class="fi" id="f-email" type="email" placeholder="your@email.com"></div>
+        <div class="fg"><label class="fl">What do you make? <span class="fr">*</span></label><input class="fi" id="f-role" type="text" placeholder="designer / writer / artist / developer / ..."></div>
+        <div class="fg">
+          <label class="fl">Describe something you noticed today <span class="fh">— any layer, any length</span></label>
+          <textarea class="fi fi-ta" id="f-obs" placeholder="A first observation. What did you see, feel, notice?"></textarea>
+          <div class="oq-live" id="oq-live"></div>
+        </div>
+        <div class="fg"><label class="fl">Link <span class="fh">optional — portfolio, GitHub, writing</span></label><input class="fi" id="f-link" type="url" placeholder="https://..."></div>
+      </div>
+      <div class="m-foot">
+        <p class="m-fine">// by enrolling you agree to the observer contribution agreement. equity vests on acceptance into cohort 01. no commitment required at this stage.</p>
+        <button class="btn-sub" id="submit-btn" onclick="submitForm()">Submit application →</button>
+      </div>
+    </div>
+    <div class="m-ok" id="modal-ok">
+      <div class="ms-ico">◎</div>
+      <h3 class="ms-t">You're on the list.</h3>
+      <p class="ms-p">Application received. We review each one personally and will be in touch within a few days. In the meantime — keep observing.</p>
+      <p class="ms-pos" id="ms-pos"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==============================
+   CURSOR
+============================== */
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function loop(){
+  tx+=(mx-tx)*.12;ty+=(my-ty)*.12;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  cur2.style.left=tx+'px';cur2.style.top=ty+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.4)';cur2.style.opacity='.15';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';cur2.style.opacity='1';});
+});
+
+/* ==============================
+   PARALLAX
+============================== */
+const parallaxEls=document.querySelectorAll('[data-parallax]');
+function onScroll(){
+  const sy=window.scrollY;
+  parallaxEls.forEach(el=>{
+    const speed=parseFloat(el.dataset.speed)||0.05;
+    const rect=el.getBoundingClientRect();
+    const center=sy+rect.top+rect.height/2;
+    const offset=(sy-center)*speed;
+    el.style.transform=`translateY(${offset}px)`;
+  });
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+
+/* ==============================
+   SECTION PARALLAX BACKGROUNDS
+============================== */
+// subtle translate on each section as they scroll through
+const secEls=document.querySelectorAll('.what-sec,.layers-sec,.samples-sec,.child-sec,.video-sec,.collective-sec,.oss-sec');
+function secParallax(){
+  const sy=window.scrollY;
+  secEls.forEach(sec=>{
+    const rect=sec.getBoundingClientRect();
+    if(rect.bottom<0||rect.top>window.innerHeight)return;
+    const progress=(window.innerHeight-rect.top)/(window.innerHeight+rect.height);
+    const shift=(progress-.5)*30;
+    // shift bg pseudo-elements via CSS variable
+    sec.style.setProperty('--py',shift+'px');
+  });
+}
+window.addEventListener('scroll',secParallax,{passive:true});
+
+/* ==============================
+   REVEAL ON SCROLL
+============================== */
+const revIO=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});
+},{threshold:.07,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>revIO.observe(el));
+
+/* ==============================
+   HERO CANVAS — NEURAL FIELD
+============================== */
+(function(){
+  const c=document.getElementById('c-hero');
+  const ctx=c.getContext('2d');
+  let W,H;
+  function resize(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight}
+  resize();new ResizeObserver(resize).observe(c);
+
+  const LCOLS=['rgba(233,200,74,','rgba(61,232,204,','rgba(255,111,82,','rgba(180,157,252,','rgba(248,113,113,','rgba(134,239,172,'];
+  const N=110;
+  const pts=Array.from({length:N},(_,i)=>({
+    x:Math.random()*2-1, y:Math.random()*2-1, z:Math.random(),
+    vx:(Math.random()-.5)*.0006, vy:(Math.random()-.5)*.0006,
+    r:Math.random()*2+.4, layer:i%6,
+    phase:Math.random()*Math.PI*2
+  }));
+
+  // 3 "anchor" points that slowly orbit — create structure
+  const anchors=[
+    {x:0,y:0,angle:0,speed:.004,radius:.35,layer:0},
+    {x:0,y:0,angle:Math.PI*2/3,speed:.003,radius:.28,layer:2},
+    {x:0,y:0,angle:Math.PI*4/3,speed:.005,radius:.22,layer:4},
+  ];
+
+  let t=0;
+  function drawHero(){
+    ctx.clearRect(0,0,W,H);
+    t+=.008;
+
+    const cx=W/2,cy=H/2;
+
+    // update anchors
+    anchors.forEach(a=>{
+      a.angle+=a.speed;
+      a.x=Math.cos(a.angle)*a.radius;
+      a.y=Math.sin(a.angle)*a.radius*.7;
+    });
+
+    // update particles — drift toward nearest anchor
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(Math.abs(p.x)>1.3)p.vx*=-1;
+      if(Math.abs(p.y)>1.3)p.vy*=-1;
+      // gentle gravity toward anchor of same layer
+      const a=anchors[p.layer%3];
+      p.vx+=(a.x-p.x)*.00004;
+      p.vy+=(a.y-p.y)*.00004;
+    });
+
+    // draw connections
+    for(let i=0;i<N;i++){
+      for(let j=i+1;j<N;j++){
+        const a=pts[i],b=pts[j];
+        const dx=(a.x-b.x)*W*.44, dy=(a.y-b.y)*H*.44;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<68){
+          const alpha=(1-d/68)*(a.layer===b.layer?.16:.07);
+          const col=a.layer===b.layer?LCOLS[a.layer]:'rgba(255,255,255,';
+          ctx.beginPath();ctx.moveTo(cx+a.x*W*.44,cy+a.y*H*.44);ctx.lineTo(cx+b.x*W*.44,cy+b.y*H*.44);
+          ctx.strokeStyle=col+alpha+')';ctx.lineWidth=a.layer===b.layer?.8:.4;ctx.stroke();
+        }
+      }
+    }
+
+    // draw anchor halos
+    anchors.forEach(a=>{
+      const px=cx+a.x*W*.44, py=cy+a.y*H*.44;
+      const r=18+(Math.sin(t+a.angle))*5;
+      const g=ctx.createRadialGradient(px,py,0,px,py,r*2);
+      g.addColorStop(0,LCOLS[a.layer]+'.18)');g.addColorStop(1,LCOLS[a.layer]+'0)');
+      ctx.beginPath();ctx.arc(px,py,r*2,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    });
+
+    // draw particles
+    pts.forEach(p=>{
+      const px=cx+p.x*W*.44, py=cy+p.y*H*.44;
+      const pulse=.65+Math.sin(t*1.8+p.phase)*.35;
+      const col=LCOLS[p.layer];
+      // glow
+      const g=ctx.createRadialGradient(px,py,0,px,py,p.r*6*pulse);
+      g.addColorStop(0,col+'.18)');g.addColorStop(1,col+'0)');
+      ctx.beginPath();ctx.arc(px,py,p.r*6*pulse,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      // core
+      ctx.beginPath();ctx.arc(px,py,p.r*pulse,0,Math.PI*2);ctx.fillStyle=col+'.9)';ctx.fill();
+    });
+
+    requestAnimationFrame(drawHero);
+  }
+  drawHero();
+})();
+
+/* ==============================
+   RADAR CANVAS — ANIMATED DEPTH
+============================== */
+(function(){
+  const c=document.getElementById('c-radar');if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=420,H=420,cx=210,cy=210,R=138;
+  const labels=['Factual','Structural','Comparative','Metaphorical','Emotional','Poetic'];
+  const cols=['#f2cb45','#3de8cc','#ff8055','#b49dfc','#f87171','#86efac'];
+
+  // 3 states: sparse, growing, full bloom
+  const states=[
+    [.97,.68,.52,.28,.18,.12],
+    [.95,.90,.85,.72,.80,.64],
+    [.99,.96,.98,.97,.99,.98],
+  ];
+  let si=0, prog=0, curState=[...states[0]], nxtState=[...states[1]];
+  let glowPhase=0;
+  function lerp(a,b,t){return a+(b-a)*t}
+
+  function drawRadar(){
+    ctx.clearRect(0,0,W,H);
+    prog+=.0025; glowPhase+=.02;
+    if(prog>=1){prog=0;si=(si+1)%states.length;nxtState=[...states[(si+1)%states.length]]}
+    curState=curState.map((v,i)=>lerp(v,nxtState[i],prog));
+
+    // outer glow ring
+    const outerGlow=ctx.createRadialGradient(cx,cy,R*.85,cx,cy,R*1.2);
+    outerGlow.addColorStop(0,'rgba(233,200,74,.0)');
+    outerGlow.addColorStop(.5,'rgba(233,200,74,.04)');
+    outerGlow.addColorStop(1,'rgba(233,200,74,0)');
+    ctx.beginPath();ctx.arc(cx,cy,R*1.2,0,Math.PI*2);ctx.fillStyle=outerGlow;ctx.fill();
+
+    // grid rings — hexagonal
+    for(let ring=1;ring<=5;ring++){
+      const rr=(ring/5)*R;
+      ctx.beginPath();
+      for(let i=0;i<6;i++){
+        const a=(i/6)*Math.PI*2-Math.PI/2;
+        i===0?ctx.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr):ctx.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);
+      }
+      ctx.closePath();
+      ctx.strokeStyle=ring===5?'rgba(255,255,255,.1)':'rgba(255,255,255,.04)';ctx.lineWidth=ring===5?1:.5;ctx.stroke();
+    }
+
+    // axes with label dots
+    for(let i=0;i<6;i++){
+      const a=(i/6)*Math.PI*2-Math.PI/2;
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+      ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=.8;ctx.stroke();
+    }
+
+    // filled polygon with glow
+    ctx.beginPath();
+    for(let i=0;i<6;i++){
+      const a=(i/6)*Math.PI*2-Math.PI/2,r=curState[i]*R;
+      i===0?ctx.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r):ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+    }
+    ctx.closePath();
+    // fill gradient from center
+    const polyGrad=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+    polyGrad.addColorStop(0,'rgba(233,200,74,.22)');
+    polyGrad.addColorStop(.5,'rgba(233,200,74,.1)');
+    polyGrad.addColorStop(1,'rgba(233,200,74,.04)');
+    ctx.fillStyle=polyGrad;ctx.fill();
+    ctx.strokeStyle='rgba(233,200,74,.7)';ctx.lineWidth=1.5;ctx.stroke();
+
+    // dots + subtle label glow
+    for(let i=0;i<6;i++){
+      const a=(i/6)*Math.PI*2-Math.PI/2,r=curState[i]*R;
+      const px=cx+Math.cos(a)*r, py=cy+Math.sin(a)*r;
+      // dot glow
+      const dg=ctx.createRadialGradient(px,py,0,px,py,8);
+      dg.addColorStop(0,cols[i]+'bb');dg.addColorStop(1,cols[i]+'00');
+      ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fillStyle=dg;ctx.fill();
+      // dot core
+      ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);ctx.fillStyle=cols[i];ctx.fill();
+      // label
+      const lx=cx+Math.cos(a)*(R+26), ly=cy+Math.sin(a)*(R+26);
+      ctx.font='9px Fragment Mono, monospace';
+      ctx.fillStyle='rgba(109,126,140,.75)';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(labels[i].toUpperCase(),lx,ly);
+    }
+
+    // center point
+    ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle='rgba(233,200,74,.6)';ctx.fill();
+
+    requestAnimationFrame(drawRadar);
+  }
+  drawRadar();
+})();
+
+/* ==============================
+   NODES CANVAS — TEACHING MODEL
+============================== */
+(function(){
+  const c=document.getElementById('c-nodes');if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=380,H=380,cx=190,cy=190;
+
+  const nodes=[
+    {x:cx,y:cy,r:22,col:'rgba(233,200,74,.95)',lbl:'model',center:true},
+    {x:cx,y:cy-100,r:10,col:'rgba(242,203,69,.85)',lbl:'factual'},
+    {x:cx+87,y:cy-50,r:10,col:'rgba(61,232,204,.85)',lbl:'structural'},
+    {x:cx+87,y:cy+50,r:10,col:'rgba(255,128,85,.85)',lbl:'comparative'},
+    {x:cx,y:cy+100,r:10,col:'rgba(180,157,252,.85)',lbl:'metaphor'},
+    {x:cx-87,y:cy+50,r:10,col:'rgba(248,113,113,.85)',lbl:'emotional'},
+    {x:cx-87,y:cy-50,r:10,col:'rgba(134,239,172,.85)',lbl:'poetic'},
+    {x:cx,y:cy-162,r:7,col:'rgba(255,255,255,.22)',lbl:'observer',teacher:true},
+    {x:cx+142,y:cy+82,r:7,col:'rgba(255,255,255,.22)',lbl:'designer',teacher:true},
+    {x:cx-142,y:cy+82,r:7,col:'rgba(255,255,255,.22)',lbl:'writer',teacher:true},
+  ];
+
+  const edges=[
+    [0,1],[0,2],[0,3],[0,4],[0,5],[0,6], // model to layers
+    [7,1],[8,3],[9,5], // teachers to layers
+    [7,0],[8,0],[9,0], // teachers to model (dashed)
+    [1,2],[2,3],[3,4],[4,5],[5,6],[6,1], // ring connections
+  ];
+  const teacherToModel=[7,8,9];
+
+  let t=0;
+  // Signal pulses along edges
+  const pulses=[];
+  function spawnPulse(){
+    const edgeIdx=Math.floor(Math.random()*6); // model-layer edges
+    pulses.push({ei:edgeIdx,prog:0,speed:.008+Math.random()*.006});
+  }
+  setInterval(spawnPulse,400);
+
+  function drawNodes(){
+    ctx.clearRect(0,0,W,H);
+    t+=.01;
+
+    // update pulses
+    for(let i=pulses.length-1;i>=0;i--){pulses[i].prog+=pulses[i].speed;if(pulses[i].prog>1)pulses.splice(i,1)}
+
+    // draw edges
+    edges.forEach(([a,b],ei)=>{
+      const na=nodes[a],nb=nodes[b];
+      const isTeacher=teacherToModel.includes(a)||teacherToModel.includes(b);
+      const alpha=.05+Math.sin(t+a+b*.7)*.025;
+      ctx.beginPath();ctx.moveTo(na.x,na.y);ctx.lineTo(nb.x,nb.y);
+      if(isTeacher){ctx.setLineDash([3,5])}else{ctx.setLineDash([])}
+      ctx.strokeStyle=`rgba(255,255,255,${isTeacher?alpha*.6:alpha})`;ctx.lineWidth=.8;ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // draw pulse particles on edges
+    pulses.forEach(p=>{
+      if(p.ei>=edges.length)return;
+      const [a,b]=edges[p.ei];
+      const na=nodes[a],nb=nodes[b];
+      const px=na.x+(nb.x-na.x)*p.prog;
+      const py=na.y+(nb.y-na.y)*p.prog;
+      const col=nodes[b].col||'rgba(233,200,74,';
+      const cc=col.replace(/,[^,)]+\)$/,',');
+      ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);
+      ctx.fillStyle=cc.includes('rgba')?cc+'.9)':col;ctx.fill();
+      // trail
+      const g=ctx.createRadialGradient(px,py,0,px,py,10);
+      g.addColorStop(0,cc.includes('rgba')?cc+'.3)':col);g.addColorStop(1,cc.includes('rgba')?cc+'0)':'rgba(255,255,255,0)');
+      ctx.beginPath();ctx.arc(px,py,10,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    });
+
+    // draw nodes
+    nodes.forEach((n,i)=>{
+      const pulse=n.center?1+Math.sin(t*1.2)*.08:1+Math.sin(t+i*.7)*.12;
+      const r=n.r*pulse;
+
+      // outer glow
+      const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,r*3);
+      const baseCol=n.col.replace(/,[^,)]+\)$/,',');
+      g.addColorStop(0,baseCol+'.15)');g.addColorStop(1,baseCol+'0)');
+      ctx.beginPath();ctx.arc(n.x,n.y,r*3,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+
+      // core
+      ctx.beginPath();ctx.arc(n.x,n.y,r,0,Math.PI*2);ctx.fillStyle=n.col;ctx.fill();
+
+      // label
+      if(n.center){
+        ctx.font='bold 8.5px Fragment Mono,monospace';ctx.fillStyle='rgba(6,7,8,.95)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('model',n.x,n.y);
+      } else if(n.teacher){
+        ctx.font='8px Fragment Mono,monospace';ctx.fillStyle='rgba(255,255,255,.28)';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(n.lbl,n.x,n.y+r+5);
+      } else {
+        ctx.font='8px Fragment Mono,monospace';ctx.fillStyle='rgba(255,255,255,.45)';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(n.lbl,n.x,n.y+r+5);
+      }
+    });
+
+    requestAnimationFrame(drawNodes);
+  }
+  drawNodes();
+})();
+
+/* ==============================
+   SCRAPER VIZ CANVAS
+============================== */
+(function(){
+  const c=document.getElementById('c-scraper');if(!c)return;
+  const ctx=c.getContext('2d');
+  let W,H;
+  function resize(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight}
+  resize();new ResizeObserver(resize).observe(c);
+
+  // DOM tree nodes
+  const treeNodes=[];
+  const labels=['<html>','<head>','<body>','<nav>','<main>','<section>','<article>','<aside>','<div.hero>','<h1>','<p>','<img>','<footer>','<script>','<style>','[metadata]','[structure]','[links]'];
+  const layerCols=['#f2cb45','#3de8cc','#ff8055','#b49dfc','#f87171','#86efac'];
+
+  // Build tree structure
+  function buildTree(){
+    treeNodes.length=0;
+    const cx=W/2,cy=H/2;
+    // root
+    treeNodes.push({x:cx,y:cy*.3,label:'<html>',r:8,col:'rgba(61,232,204,.9)',active:true,children:[1,2],parent:-1,scan:0});
+    // level 2
+    treeNodes.push({x:cx*.5,y:cy*.55,label:'<head>',r:6,col:'rgba(233,200,74,.8)',active:false,children:[4,5],parent:0,scan:0});
+    treeNodes.push({x:cx*1.5,y:cy*.55,label:'<body>',r:6,col:'rgba(233,200,74,.8)',active:false,children:[6,7,8],parent:0,scan:0});
+    // level 3
+    treeNodes.push({x:cx*.28,y:cy*.82,label:'<style>',r:5,col:'rgba(180,157,252,.7)',active:false,children:[],parent:1,scan:0});
+    treeNodes.push({x:cx*.62,y:cy*.82,label:'<meta>',r:5,col:'rgba(180,157,252,.7)',active:false,children:[],parent:1,scan:0});
+    treeNodes.push({x:cx*1.2,y:cy*.82,label:'<nav>',r:5,col:'rgba(255,128,85,.7)',active:false,children:[9],parent:2,scan:0});
+    treeNodes.push({x:cx*1.5,y:cy*.82,label:'<main>',r:5,col:'rgba(61,232,204,.7)',active:false,children:[10,11],parent:2,scan:0});
+    treeNodes.push({x:cx*1.78,y:cy*.82,label:'<footer>',r:5,col:'rgba(134,239,172,.7)',active:false,children:[],parent:2,scan:0});
+    // level 4
+    treeNodes.push({x:cx*1.1,y:cy*1.1,label:'<a>×4',r:4,col:'rgba(248,113,113,.6)',active:false,children:[],parent:5,scan:0});
+    treeNodes.push({x:cx*1.4,y:cy*1.1,label:'<h1>',r:4,col:'rgba(242,203,69,.6)',active:false,children:[],parent:6,scan:0});
+    treeNodes.push({x:cx*1.62,y:cy*1.1,label:'<p>×12',r:4,col:'rgba(242,203,69,.6)',active:false,children:[],parent:6,scan:0});
+  }
+
+  // Animated scanner beam
+  let scanX=0,scanDir=1,scanT=0;
+  let activeNode=0,nodeTimer=0;
+  // Extracted data stream
+  const stream=[];
+  const streamLabels=['[title] Observer Lab...','[desc] open ai experiment','[canonical] observer.lab','[h1] Teaching a model...','[meta:author] observer','[link:rel=canonical]','[structure:nav] 4 links','[structure:main] detected','[img:alt] neural viz','[open-graph] present'];
+  let streamIdx=0;
+
+  let t=0;
+  function drawScraper(){
+    if(!W||!H)return;
+    ctx.clearRect(0,0,W,H);
+    t+=.012;scanT+=.018;scanX+=scanDir*.8;
+    if(scanX>W){scanX=W;scanDir=-1}if(scanX<0){scanX=0;scanDir=1}
+
+    // build tree if needed
+    if(treeNodes.length===0)buildTree();
+
+    // activate nodes in sequence
+    nodeTimer++;
+    if(nodeTimer>28){
+      nodeTimer=0;
+      treeNodes.forEach((n,i)=>{if(i<=activeNode)n.active=true});
+      activeNode=(activeNode+1)%treeNodes.length;
+      // add to stream
+      stream.unshift('[scan] '+streamLabels[streamIdx%streamLabels.length]);
+      streamIdx++;
+      if(stream.length>6)stream.pop();
+    }
+
+    // ── draw edges
+    treeNodes.forEach(n=>{
+      n.children.forEach(ci=>{
+        const child=treeNodes[ci];
+        if(!child)return;
+        const alpha=n.active&&child.active?.12:.04;
+        ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(child.x,child.y);
+        ctx.strokeStyle=`rgba(61,232,204,${alpha})`;ctx.lineWidth=.8;ctx.stroke();
+      });
+    });
+
+    // ── scan beam (vertical)
+    const scanGrad=ctx.createLinearGradient(scanX-30,0,scanX+30,0);
+    scanGrad.addColorStop(0,'rgba(61,232,204,0)');
+    scanGrad.addColorStop(.5,'rgba(61,232,204,.06)');
+    scanGrad.addColorStop(1,'rgba(61,232,204,0)');
+    ctx.fillStyle=scanGrad;ctx.fillRect(scanX-30,0,60,H);
+
+    // scan line
+    ctx.beginPath();ctx.moveTo(scanX,0);ctx.lineTo(scanX,H);
+    ctx.strokeStyle='rgba(61,232,204,.2)';ctx.lineWidth=1;ctx.stroke();
+
+    // ── draw nodes
+    treeNodes.forEach((n,i)=>{
+      if(!W)return;
+      const alpha=n.active?1:.3;
+      const pulse=n.active?1+Math.sin(t*1.4+i*.8)*.08:1;
+
+      // glow
+      if(n.active){
+        const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*3);
+        const nc=n.col.replace(/,[^,)]+\)$/,',');
+        g.addColorStop(0,nc+'.2)');g.addColorStop(1,nc+'0)');
+        ctx.beginPath();ctx.arc(n.x,n.y,n.r*3,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      }
+
+      // node
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r*pulse,0,Math.PI*2);
+      ctx.fillStyle=n.col.replace(/,[^)]+\)$/,`,${alpha})`);ctx.fill();
+
+      // label
+      ctx.font='8px Fragment Mono,monospace';
+      ctx.fillStyle=`rgba(109,126,140,${n.active?.7:.25})`;
+      ctx.textAlign='center';ctx.textBaseline='top';
+      ctx.fillText(n.label,n.x,n.y+n.r+4);
+
+      // "OBSERVE" badge on active
+      if(i===activeNode&&n.active){
+        ctx.font='bold 7px Fragment Mono,monospace';
+        ctx.fillStyle='rgba(233,200,74,.9)';
+        ctx.fillText('● OBSERVE',n.x,n.y-n.r-14);
+      }
+    });
+
+    // ── data stream panel (right side)
+    const panelX=W*.7,panelW=W*.28;
+    ctx.fillStyle='rgba(12,16,24,.7)';ctx.fillRect(panelX,H*.08,panelW,H*.82);
+    ctx.strokeStyle='rgba(61,232,204,.15)';ctx.lineWidth=1;ctx.strokeRect(panelX,H*.08,panelW,H*.82);
+
+    ctx.font='7px Fragment Mono,monospace';
+    ctx.fillStyle='rgba(61,232,204,.5)';ctx.textAlign='left';
+    ctx.fillText('// DATA STREAM',panelX+8,H*.1);
+
+    stream.forEach((s,i)=>{
+      const opacity=Math.max(0,(6-i)/6);
+      ctx.fillStyle=`rgba(61,232,204,${opacity*.7})`;
+      ctx.fillText(s,panelX+8,H*.13+i*(H*.11));
+    });
+
+    // cursor blink
+    if(Math.floor(t*3)%2===0){
+      ctx.fillStyle='rgba(233,200,74,.7)';
+      ctx.fillRect(panelX+8,H*.13+stream.length*(H*.11),6,10);
+    }
+
+    requestAnimationFrame(drawScraper);
+  }
+  drawScraper();
+})();
+
+/* ==============================
+   TELEMETRY ANIMATION
+============================== */
+(function(){
+  const targets=['observer.lab','open-source.io','huggingface.co','github.com','commons.wikimedia'];
+  const statuses=['scanning','extracting','observing','annotating','scoring'];
+  let ti=0;
+  setInterval(()=>{
+    ti++;
+    const t=document.getElementById('v-target');
+    const l=document.getElementById('v-layers');
+    const oq=document.getElementById('v-oq');
+    const st=document.getElementById('v-status');
+    if(t)t.textContent=targets[ti%targets.length];
+    if(l)l.textContent=(ti%6+1)+' / 6';
+    if(oq){const s=50+Math.floor(Math.random()*49);oq.textContent=s+'/100';oq.style.color=s>=80?'#3de8cc':s>=60?'#e9c84a':'#6b7a8a'}
+    if(st)st.textContent=statuses[ti%statuses.length];
+  },1800);
+})();
+
+/* ==============================
+   SCORE BARS + COST BARS
+============================== */
+const barIO=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.oq-fill,.eq-bar,.cost-bar-fill').forEach(b=>{
+        setTimeout(()=>b.style.width=(b.dataset.w||0)+'%',300);
+      });
+    }
+  });
+},{threshold:.2});
+document.querySelectorAll('.samples-grid,.ledger,#cost-bars').forEach(el=>barIO.observe(el));
+
+/* ==============================
+   SLOTS BAR
+============================== */
+const slotIO=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      setTimeout(()=>{document.getElementById('slots-bar').style.width=(11/24*100)+'%'},500);
+      slotIO.disconnect();
+    }
+  });
+},{threshold:.3});
+const eb=document.querySelector('.enroll-block');if(eb)slotIO.observe(eb);
+
+/* ==============================
+   MODAL
+============================== */
+function openModal(){document.getElementById('modal-bg').classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(){document.getElementById('modal-bg').classList.remove('open');document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+let oqT;
+document.getElementById('f-obs')?.addEventListener('input',function(){
+  clearTimeout(oqT);const v=this.value.trim(),el=document.getElementById('oq-live');
+  if(!v){el.textContent='';return}
+  oqT=setTimeout(()=>{
+    const w=v.split(/\s+/).length;
+    const m=/like|as|resembles|similar|reminds|feels/i.test(v);
+    const s=/color|sound|smell|texture|weight|light|shadow|warm|cold|soft|hard/i.test(v);
+    const e=/feel|felt|beautiful|sad|joy|wonder|strange|quiet|alive/i.test(v);
+    let sc=Math.min(Math.round(26+w*.88+(m?21:0)+(s?15:0)+(e?18:0)),99);
+    el.style.color=sc>=80?'#3de8cc':sc>=60?'#e9c84a':'#5d6e82';
+    el.textContent=`// estimated OQ: ${sc}/100 · ${sc>=80?'excellent — strong equity weight':sc>=60?'good start — add more layers':'keep layering — more depth = more equity'}`;
+  },320);
+});
+
+function submitForm(){
+  const n=document.getElementById('f-name').value.trim();
+  const e=document.getElementById('f-email').value.trim();
+  const r=document.getElementById('f-role').value.trim();
+  if(!n||!e||!r){alert('Please fill in name, email, and role.');return}
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true;btn.textContent='Submitting...';
+  setTimeout(()=>{
+    document.getElementById('form-wrap').style.display='none';
+    const ok=document.getElementById('modal-ok');ok.style.display='flex';
+    const taken=parseInt(document.getElementById('slots-n').textContent)+1;
+    document.getElementById('slots-n').textContent=taken;
+    document.getElementById('slots-bar').style.width=(taken/24*100)+'%';
+    document.getElementById('ms-pos').textContent=`// position ${taken} of 24 — cohort 01 — equity pool open`;
+  },900);
+}
+</script>
+</body>
+</html>

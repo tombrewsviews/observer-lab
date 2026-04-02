@@ -1,0 +1,38 @@
+id: swiss-modernism
+name: International Typographic Style (Swiss Modernism)
+category: movement
+era: "1950s–present"
+description: >
+  Swiss Modernism treats restraint as confidence, not limitation. The grid is not a layout tool —
+  it is an ethical commitment to clarity, a declaration that the designer's ego is subordinate
+  to the information being communicated.
+firstPrinciples:
+  - "The grid is a moral framework. It says: I will not manipulate you with visual tricks."
+  - "Typography carries the entire emotional weight. Typeface selection IS the design decision."
+  - "Asymmetric balance over centered symmetry — dynamism within discipline."
+  - "Photography and illustration serve information, never decoration."
+  - "Negative space is structural, not decorative. It creates reading rhythm."
+visualSignals:
+  - "Strict adherence to a visible or implied grid across all elements"
+  - "Sans-serif type families (Helvetica, Univers, Akzidenz-Grotesk) at limited sizes"
+  - "Flush-left, ragged-right text alignment as the default"
+  - "High-contrast figure-ground relationships"
+  - "Monochromatic or severely limited color palettes with occasional single accent"
+  - "Mathematical spacing relationships — margins and gutters follow a proportional system"
+contrasts:
+  brutalism: "Swiss Modernism believes order serves communication; brutalism believes rawness IS communication"
+  maximalism: "Swiss Modernism removes everything unnecessary; maximalism argues that density itself communicates richness"
+  art-deco: "Swiss Modernism rejects ornament as noise; Art Deco embraces ornament as meaning"
+  flat-design: "Flat design borrowed Swiss clarity but often lost the typographic rigor that gave it substance"
+neverDoes:
+  - "Never uses decoration for its own sake — every visual element must carry information or create structure"
+  - "Never mixes more than two typefaces — discipline in typography is non-negotiable"
+  - "Never breaks the grid for 'visual interest' — if the grid feels boring, the grid is wrong, not the principle"
+  - "Never uses centered text for body content — centered alignment is a concession to ambiguity"
+tags:
+  - typography
+  - grid-systems
+  - rationalism
+  - clarity
+  - modernism
+  - european

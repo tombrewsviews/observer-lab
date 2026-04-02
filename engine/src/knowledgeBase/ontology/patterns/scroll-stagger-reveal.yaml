@@ -1,0 +1,32 @@
+id: scroll-stagger-reveal
+name: Scroll Stagger Reveal
+category: pattern
+description: >
+  Elements appear sequentially as the user scrolls, creating a sense of narrative unfolding.
+  Each element enters the viewport with a slight delay after the previous one, producing
+  a cascading rhythm that guides attention downward through the content.
+designRationale: >
+  A page where everything is visible at once has no story. Scroll stagger reveal transforms
+  a static page into a temporal experience — the user discovers content as they move through it,
+  creating a sense of progression and reward. The stagger delay between elements establishes
+  visual rhythm and prevents the cognitive overload of simultaneous appearance.
+aliases:
+  - "cascade reveal"
+  - "staggered scroll animation"
+  - "sequential entrance"
+  - "scroll-triggered animation"
+useCases:
+  - "Landing pages where features or benefits are presented as a narrative sequence"
+  - "Portfolio pages where work samples reveal one by one, giving each piece a moment of attention"
+  - "Pricing or comparison sections where options appear in deliberate order"
+  - "Team or testimonial sections where individual cards cascade into view"
+relatedPatterns:
+  - progressive-disclosure
+  - content-first-hierarchy
+tags:
+  - animation
+  - scroll
+  - narrative
+  - rhythm
+  - motion-design
+  - landing-page

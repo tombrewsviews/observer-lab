@@ -1,0 +1,214 @@
+[
+  {
+    "windowId": "w_001",
+    "styleFactual": {
+      "primaryMovement": "Swiss Modernism",
+      "secondaryInfluences": ["Bauhaus", "International Typographic Style"],
+      "eraFeel": "mid-century-modern with contemporary execution",
+      "confidence": 0.85,
+      "colorProfile": {
+        "temperature": "cool-neutral",
+        "saturation": "muted",
+        "paletteType": "analogous",
+        "dominantTone": "slate-blue",
+        "contrastLevel": "high",
+        "gradientUsage": "none",
+        "mood": "professional calm"
+      },
+      "typographyProfile": {
+        "headingClass": "geometric-sans",
+        "bodyClass": "humanist-sans",
+        "hierarchyStrength": "strong",
+        "weightUsage": "three-weight",
+        "spacingCharacter": "generous",
+        "decorativeText": "none"
+      },
+      "compositionProfile": {
+        "gridType": "12-column",
+        "symmetry": "bilateral",
+        "density": "sparse",
+        "whitespaceRatio": ">40%",
+        "rhythm": "regular",
+        "focalStrategy": "size-contrast",
+        "depthCues": "parallax-layering"
+      },
+      "shapeLanguage": {
+        "corners": "slightly-rounded",
+        "lineWeight": "thin",
+        "organicVsGeometric": "geometric",
+        "decorativeElements": "minimal",
+        "iconStyle": "outlined"
+      },
+      "motionStyle": {
+        "overallPace": "measured",
+        "character": "deliberate",
+        "easingPreference": "decelerating",
+        "animationDensity": "sparse",
+        "playfulnessScore": 3,
+        "sophisticationScore": 8,
+        "recommendedDurationRangeMs": [300, 600],
+        "recommendedEasing": "cubic-bezier(0.25, 0.1, 0.25, 1.0)",
+        "avoid": ["bounce", "elastic", "simultaneous-start"]
+      },
+      "artReference": {
+        "closestMovements": ["Swiss Modernism", "Bauhaus"],
+        "referenceFigures": ["Josef Müller-Brockmann", "Massimo Vignelli"],
+        "reasoning": "Strong grid discipline, geometric type hierarchy, deliberate restraint in animation suggest direct lineage from Swiss design tradition"
+      }
+    },
+    "stylePoetic": {
+      "oneLiner": "A Vignelli subway map that learned to breathe"
+    },
+    "perceptualProfile": {
+      "dominantPrinciple": "grouping",
+      "peakShift": {
+        "target": null,
+        "intensity": "subtle"
+      },
+      "grouping": {
+        "type": "grid",
+        "rhythm": "fixed_interval",
+        "count": 6
+      },
+      "isolation": {
+        "level": "medium",
+        "isolatedVariable": "whitespace"
+      },
+      "problemSolving": {
+        "framingPresent": true,
+        "technique": "progressive-disclosure"
+      },
+      "contrast": {
+        "primaryAxis": "scale",
+        "intensity": "moderate"
+      },
+      "symmetry": {
+        "type": "bilateral",
+        "breaks": ["hero-offset-heading"]
+      },
+      "coincidenceRisk": "clean",
+      "metaphors": ["architecture-as-information", "grid-as-skeleton"]
+    },
+    "vocabularyProfile": {
+      "aestheticDirection": {
+        "primary": "brutally-minimal",
+        "secondary": "editorial-magazine",
+        "intentionality": "committed"
+      },
+      "slopScore": 0.12,
+      "antiPatternFlags": [],
+      "typographySystem": {
+        "classification": "geometric-humanist-pair",
+        "scaleRatio": 1.333,
+        "hierarchyStrength": "strong",
+        "advancedFeatures": ["optical-sizing", "tabular-figures"]
+      },
+      "colorSystem": {
+        "tintedNeutrals": true,
+        "paletteStrategy": "brand-accent-on-neutral",
+        "darkModeQuality": "redesigned"
+      },
+      "motionSystem": {
+        "personality": "confident-minimal",
+        "orchestration": "staggered-reveals",
+        "reducedMotionCompliant": true
+      },
+      "spacingSystem": {
+        "gridBase": 8,
+        "densityClass": "spacious",
+        "breathingRoom": "generous"
+      }
+    },
+    "humanNarration": "This feels like a very intentional Swiss design. The typography pairing is strong — geometric headings with humanist body. The scroll reveals are restrained, which matches the overall aesthetic.",
+    "alignmentNote": "Human and VLM agree on Swiss Modernism classification"
+  },
+  {
+    "windowId": "w_004",
+    "styleFactual": {
+      "primaryMovement": "Swiss Modernism",
+      "secondaryInfluences": ["Art Deco"],
+      "eraFeel": "contemporary-minimal",
+      "confidence": 0.78,
+      "colorProfile": {
+        "temperature": "cool",
+        "saturation": "desaturated",
+        "paletteType": "monochromatic",
+        "dominantTone": "charcoal",
+        "contrastLevel": "medium",
+        "gradientUsage": "subtle",
+        "mood": "focused"
+      },
+      "typographyProfile": {
+        "headingClass": "geometric-sans",
+        "bodyClass": "geometric-sans",
+        "hierarchyStrength": "moderate",
+        "weightUsage": "two-weight",
+        "spacingCharacter": "tight",
+        "decorativeText": "none"
+      },
+      "compositionProfile": {
+        "gridType": "flex-grid",
+        "symmetry": "none",
+        "density": "moderate",
+        "whitespaceRatio": "30-40%",
+        "rhythm": "regular",
+        "focalStrategy": "isolation",
+        "depthCues": "none"
+      },
+      "shapeLanguage": {
+        "corners": "sharp",
+        "lineWeight": "medium",
+        "organicVsGeometric": "geometric",
+        "decorativeElements": "none",
+        "iconStyle": "filled"
+      },
+      "motionStyle": {
+        "overallPace": "moderate",
+        "character": "functional",
+        "easingPreference": "ease-out",
+        "animationDensity": "moderate",
+        "playfulnessScore": 2,
+        "sophisticationScore": 7,
+        "recommendedDurationRangeMs": [200, 400],
+        "recommendedEasing": "ease-out",
+        "avoid": ["bounce"]
+      },
+      "artReference": {
+        "closestMovements": ["Swiss Modernism", "Art Deco"],
+        "referenceFigures": ["Jan Tschichold"],
+        "reasoning": "Clean grid with Art Deco geometric accents in card borders"
+      }
+    },
+    "stylePoetic": {},
+    "perceptualProfile": {
+      "dominantPrinciple": "contrast",
+      "peakShift": {
+        "target": "card-scale",
+        "intensity": "moderate"
+      },
+      "grouping": {
+        "type": "stagger",
+        "rhythm": "fixed_interval",
+        "count": 4
+      },
+      "isolation": {
+        "level": "low",
+        "isolatedVariable": "none"
+      },
+      "problemSolving": {
+        "framingPresent": false,
+        "technique": null
+      },
+      "contrast": {
+        "primaryAxis": "luminance",
+        "intensity": "dramatic"
+      },
+      "symmetry": {
+        "type": "none",
+        "breaks": []
+      },
+      "coincidenceRisk": "clean",
+      "metaphors": ["cards-as-windows"]
+    }
+  }
+]

@@ -1,0 +1,32 @@
+id: content-first-hierarchy
+name: Content-First Hierarchy
+category: pattern
+description: >
+  The content determines the layout, not the other way around. Instead of pouring content
+  into a predetermined grid, the designer studies the content's natural structure — its
+  rhythm, density, relationships — and builds a layout that serves it. The content is the
+  client; the layout is the architect.
+designRationale: >
+  Most design processes start with a wireframe and then fill it with content. This is
+  backwards. Content has inherent structure: a headline wants prominence, a paragraph wants
+  readable line lengths, an image wants context. When layout is designed first, content is
+  forced to conform to arbitrary containers, producing awkward truncation, orphaned lines,
+  and mismatched emphasis. Content-first hierarchy respects the material.
+aliases:
+  - "content-driven layout"
+  - "content-out design"
+  - "material-first design"
+useCases:
+  - "Editorial design where article length, image ratios, and pull quotes vary wildly between pieces"
+  - "Dynamic content systems where the same template must accommodate different content shapes"
+  - "Responsive design where content reflow should feel natural, not forced"
+  - "Design systems that define flexible containers rather than fixed layouts"
+relatedPatterns:
+  - progressive-disclosure
+  - asymmetric-grid
+tags:
+  - layout
+  - content-strategy
+  - responsive
+  - editorial
+  - hierarchy

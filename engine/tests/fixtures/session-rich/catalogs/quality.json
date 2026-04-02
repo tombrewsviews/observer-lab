@@ -1,0 +1,23 @@
+[
+  {
+    "windowId": "w_001",
+    "performanceData": {
+      "fps": 59.8,
+      "droppedFrames": 2,
+      "longTaskMs": 45
+    },
+    "humanQualityJudgment": "Smooth performance, intentional pacing",
+    "cohesionAssessment": "High cohesion between motion and style",
+    "slopScore": 0.12
+  },
+  {
+    "windowId": "w_004",
+    "performanceData": {
+      "fps": 58.2,
+      "droppedFrames": 5,
+      "longTaskMs": 120
+    },
+    "humanQualityJudgment": "Slight jank on card reveal stagger",
+    "slopScore": 0.25
+  }
+]

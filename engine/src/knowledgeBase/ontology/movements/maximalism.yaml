@@ -1,0 +1,38 @@
+id: maximalism
+name: Maximalism
+category: movement
+era: "1980s–present"
+description: >
+  Maximalism rejects the idea that less is more. Density is richness. Abundance is generosity.
+  A maximalist design doesn't overwhelm — it rewards attention, offering layers of detail that
+  reveal themselves over time to those willing to look.
+firstPrinciples:
+  - "More is more. Density is not clutter when every element is intentional."
+  - "Layering creates depth. Overlapping textures, patterns, and type generate visual richness that flat surfaces cannot."
+  - "Excess as generosity. A maximalist design gives the viewer more than they expected."
+  - "Tension is energy. Competing visual forces create dynamism that sterile compositions cannot."
+  - "Horror vacui is not fear — it is abundance. The filled canvas celebrates life over emptiness."
+visualSignals:
+  - "Multiple typefaces coexisting — display, serif, sans-serif, handwritten — each with a role"
+  - "Rich, saturated color palettes with bold combinations and unexpected pairings"
+  - "Pattern-on-pattern layering, textures overlapping with transparency"
+  - "Mixed media: photography, illustration, typography, and abstract shapes cohabiting"
+  - "Decorative borders, frames, and ornamental elements used as structural vocabulary"
+  - "Dense information layouts where scanning reveals new details on each pass"
+contrasts:
+  minimalism: "Minimalism trusts a single note; maximalism trusts the symphony"
+  swiss-modernism: "Swiss Modernism uses the grid to simplify; maximalism uses the grid to organize abundance"
+  flat-design: "Flat design flattens to reduce; maximalism layers to enrich"
+  wabi-sabi: "Wabi-sabi finds beauty in absence and imperfection; maximalism finds beauty in presence and excess"
+neverDoes:
+  - "Never removes an element just because minimalism says to — justification comes from contribution, not subtraction"
+  - "Never confuses maximalism with laziness — every element must be placed with intention, not dumped on the canvas"
+  - "Never sacrifices hierarchy for density — a maximalist design must still guide the eye"
+  - "Never apologizes for being loud — if the design pulls back, it has conceded to a different philosophy"
+tags:
+  - abundance
+  - density
+  - layering
+  - ornament
+  - richness
+  - expressive

@@ -1,0 +1,70 @@
+[
+  {
+    "windowId": "w_001",
+    "human": {
+      "narration": "This feels like a very intentional Swiss design. The typography pairing is strong — geometric headings with humanist body. The scroll reveals are restrained, which matches the overall aesthetic.",
+      "detectedMode": "intent_judgment",
+      "keyClaims": [
+        "art_ref: Swiss Modernism",
+        "quality: intentional restraint in animation",
+        "pattern: strong typography hierarchy",
+        "mood: professional calm",
+        "perceptual: grouping through grid rhythm"
+      ]
+    },
+    "vlmPattern": {
+      "elementsPresent": ["nav", "hero", "grid-section"],
+      "activeTransitions": []
+    },
+    "vlmStyle": {
+      "primaryMovement": "Swiss Modernism",
+      "confidence": 0.85
+    },
+    "alignment": {
+      "patternMatch": true,
+      "styleMatch": "full",
+      "styleNote": "Both human and VLM identify Swiss Modernism as primary influence",
+      "uniqueHumanSignal": ["intentional restraint observation", "typography pairing judgment"],
+      "uniqueVlmSignal": ["Müller-Brockmann reference", "confidence score 0.85"]
+    },
+    "perceptualAlignment": {
+      "humanPrinciple": "grouping",
+      "vlmPrinciple": "grouping",
+      "match": true,
+      "bridgeExplanation": "Both identify grid-based grouping as the organizing perceptual principle"
+    }
+  },
+  {
+    "windowId": "w_004",
+    "human": {
+      "narration": "The card reveal section has a nice stagger but the timing feels slightly off compared to the restrained hero above. The Art Deco border accents are an interesting tension point.",
+      "detectedMode": "comparison",
+      "keyClaims": [
+        "pattern: stagger reveal on cards",
+        "quality: timing slightly off",
+        "art_ref: Art Deco accents",
+        "perceptual: contrast between sections"
+      ]
+    },
+    "vlmPattern": {
+      "elementsPresent": ["card-grid", "stagger-animation"],
+      "activeTransitions": [{"element": "cards", "property": "opacity", "from": 0, "current": 0.5, "to": 1, "progressPercent": 50, "engine": "css_transition"}]
+    },
+    "vlmStyle": {
+      "primaryMovement": "Swiss Modernism",
+      "confidence": 0.78
+    },
+    "alignment": {
+      "patternMatch": true,
+      "styleMatch": "partial",
+      "styleNote": "Human notes Art Deco tension; VLM classifies as secondary influence",
+      "uniqueHumanSignal": ["timing judgment", "tension observation between sections"],
+      "uniqueVlmSignal": ["transition progress tracking", "confidence drop to 0.78"]
+    },
+    "perceptualAlignment": {
+      "humanPrinciple": "contrast",
+      "vlmPrinciple": "contrast",
+      "match": true
+    }
+  }
+]

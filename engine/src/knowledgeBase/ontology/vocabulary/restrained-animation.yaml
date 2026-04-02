@@ -1,0 +1,41 @@
+id: restrained-animation
+name: Restrained Animation
+category: vocabulary
+description: >
+  The distinction between animation that is deliberately limited for effect — using subtle,
+  purposeful motion to enhance meaning — and animation that is merely absent or minimal
+  because the designer didn't bother. Restraint and laziness can produce similar output
+  but come from opposite levels of craft.
+distinction:
+  positive: >
+    Restrained animation is the product of editing. The designer considered many possible
+    animations, chose the few that serve communication, and executed them with precision.
+    A button that subtly shifts color on hover. A modal that fades in over 200ms rather than
+    popping. A loading indicator that communicates progress through a single, elegant motion.
+    Each animation exists because removing it would lose meaning. The restraint is felt in
+    the quality of what remains, not in the quantity of what was removed.
+  negative: >
+    Lazy minimalism skips animation because it's hard, not because absence is better. Buttons
+    that change state without transition. Modals that appear instantly, jarring the user.
+    Page transitions that cut rather than flow. The result looks "clean" at first glance but
+    feels mechanical and lifeless in use. There is no craft in the motion because there is
+    no motion to craft. The designer shipped the default, not a decision.
+  why: >
+    Animation is how interfaces communicate cause and effect. When a user clicks a button
+    and a panel appears, animation explains the relationship — "this panel came from that
+    button." Without animation, the user must infer the connection. Restrained animation
+    provides these crucial hints sparingly. Lazy minimalism provides none, forcing users
+    to build their own mental model of what just happened. The test: remove all animation
+    from a restrained design and it feels worse. Remove all animation from a lazy design
+    and nothing changes — it was already absent.
+examples:
+  - "A navigation menu that slides in from the side over 250ms with a slight ease-out (restrained) vs. a menu that simply appears with display:block (lazy)"
+  - "A card that lifts 2px on hover with a 150ms transition, suggesting interactivity (restrained) vs. a card with no hover state at all (lazy)"
+  - "A page that uses exactly one scroll-triggered animation for the key call-to-action, making it stand out (restrained) vs. a page with no scroll animations because the team didn't implement any (lazy)"
+tags:
+  - animation
+  - motion-design
+  - craft
+  - restraint
+  - intentionality
+  - interaction

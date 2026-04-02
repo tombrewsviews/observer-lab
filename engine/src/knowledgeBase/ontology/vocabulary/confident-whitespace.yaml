@@ -1,0 +1,36 @@
+id: confident-whitespace
+name: Confident Whitespace
+category: vocabulary
+description: >
+  The distinction between whitespace used as a deliberate design element — creating rhythm,
+  hierarchy, and breathing room — and whitespace that is simply the absence of content,
+  leaving the page feeling sparse or unfinished.
+distinction:
+  positive: >
+    Confident whitespace is assertive. It says "I chose to leave this empty because the
+    emptiness serves the composition." It creates visual hierarchy by giving important elements
+    room to command attention. It establishes rhythm between sections. It communicates luxury,
+    calm, or authority. The whitespace around a headline is not missing content — it is a
+    frame that amplifies the headline's presence.
+  negative: >
+    Empty space is what happens when a designer runs out of content or doesn't know what
+    to put somewhere. It feels accidental — the page looks like it's still loading, or like
+    someone forgot to finish it. There's no relationship between the empty areas and the
+    content areas. The spacing feels arbitrary rather than proportional. The page is not
+    minimal; it is incomplete.
+  why: >
+    Confident whitespace has internal consistency — margins relate to each other proportionally,
+    spacing between elements follows a scale, and the empty areas are clearly bounded by the
+    content's visual weight. Empty space lacks these relationships. The test: if you drew
+    boxes around the whitespace, would the boxes form a coherent system? Confident whitespace
+    says yes. Empty space says "these boxes are random sizes."
+examples:
+  - "Apple's product pages use whitespace to isolate each product shot, making the object feel precious (confident) vs. a sparse SaaS landing page with one line of text and a button floating in a void (empty)"
+  - "A typographic poster with enormous margins that frame the text like a gallery wall (confident) vs. a card component with uneven padding on different sides (empty)"
+  - "Section spacing that follows a mathematical progression — 64px, 96px, 128px — creating rhythm (confident) vs. random spacing between sections — 40px, 73px, 55px — creating visual noise (empty)"
+tags:
+  - whitespace
+  - layout
+  - hierarchy
+  - intentionality
+  - composition

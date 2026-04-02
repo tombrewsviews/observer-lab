@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /Users/parandykt/Apps/ObserverLabs/engine/tests -type f -name *.ts)",
+      "Bash(wc -l /Users/parandykt/Apps/ObserverLabs/scraper/src/main/*.ts)"
+    ]
+  }
+}

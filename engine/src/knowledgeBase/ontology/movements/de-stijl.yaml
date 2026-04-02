@@ -1,0 +1,38 @@
+id: de-stijl
+name: De Stijl
+category: movement
+era: "1917–present"
+description: >
+  De Stijl reduces visual language to its absolute fundamentals — primary colors, right angles,
+  and the tension between horizontal and vertical. It is Mondrian's canvas made interactive:
+  a belief that universal harmony can be achieved through radical abstraction and geometric purity.
+firstPrinciples:
+  - "Only primary colors plus black and white. This is not limitation — it is distillation to universal truth."
+  - "Only horizontal and vertical lines. Diagonals and curves introduce subjectivity that the movement rejects."
+  - "Asymmetric balance through proportion. Harmony comes from the precise relationship between unequal parts."
+  - "No depth, no shadow, no illusion. The surface is honest about being a surface."
+  - "Unity of all arts. The same principles apply to architecture, furniture, typography, and screen — no distinction."
+visualSignals:
+  - "Primary red, blue, and yellow blocks against white with black dividing lines"
+  - "Strict rectilinear grid compositions — no curves, no diagonals, no organic shapes"
+  - "Black borders and dividers creating distinct rectangular regions"
+  - "Flat, unmodulated color fills with no gradients or textures"
+  - "Asymmetric compositions that achieve balance through visual weight, not mirror symmetry"
+  - "Typography reduced to geometric sans-serif forms, often all lowercase"
+contrasts:
+  art-deco: "Art Deco uses geometry for luxury; De Stijl uses geometry for philosophical purity"
+  organic-modernism: "Organic modernism embraces curves and nature; De Stijl bans both as subjective"
+  wabi-sabi: "Wabi-sabi finds beauty in irregularity; De Stijl finds beauty in geometric absolutes"
+  maximalism: "Maximalism layers complexity; De Stijl reduces to irreducible elements"
+neverDoes:
+  - "Never introduces diagonal lines or curves — these break the fundamental horizontal-vertical grammar"
+  - "Never uses secondary or tertiary colors — the palette is primary colors, black, white, and gray only"
+  - "Never creates the illusion of depth — shadows, gradients, and 3D effects violate surface honesty"
+  - "Never decorates — every element is structural, and structure IS the aesthetic"
+tags:
+  - geometric
+  - primary-colors
+  - abstract
+  - dutch
+  - rectilinear
+  - purist

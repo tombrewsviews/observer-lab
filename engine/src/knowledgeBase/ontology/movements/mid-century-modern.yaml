@@ -1,0 +1,40 @@
+id: mid-century-modern
+name: Mid-Century Modern
+category: movement
+era: "1940s–present"
+description: >
+  Mid-century modern is modernism with warmth. Where pure modernism can feel clinical,
+  mid-century design introduces organic curves, natural materials, and optimistic color
+  to create spaces that feel both rational and human. It believes good design should be
+  democratic — beautiful and functional for everyone.
+firstPrinciples:
+  - "Clean lines tempered by organic curves. Geometry and nature coexist, neither dominating."
+  - "Form follows function, but function includes emotional comfort."
+  - "Optimism expressed through color. Warm tones, earth palettes, and confident accents reflect post-war hope."
+  - "Honest materials shown openly. Wood grain, concrete texture, and natural fibers are features, not flaws."
+  - "Democratic design. Good design is not luxury — it should be accessible and reproducible."
+visualSignals:
+  - "Warm color palettes: mustard, olive, burnt orange, teal, walnut brown"
+  - "Tapered and splayed forms — legs, lines, and shapes that angle outward"
+  - "Boomerang, kidney, and starburst shapes as decorative motifs"
+  - "Mix of geometric structure with organic, curved details"
+  - "Wood textures and grain patterns as backgrounds or accents"
+  - "Flat illustration style with limited palettes and bold shapes"
+  - "Generous spacing that feels comfortable rather than austere"
+contrasts:
+  swiss-modernism: "Swiss Modernism prioritizes information clarity; mid-century modern prioritizes emotional warmth"
+  brutalism: "Brutalism embraces rawness; mid-century modern polishes without losing honesty"
+  minimalism: "Minimalism strips to essence; mid-century modern retains warmth through carefully chosen extras"
+  art-deco: "Art Deco is vertical and aspirational; mid-century modern is horizontal and grounded"
+neverDoes:
+  - "Never goes cold or clinical — even at its most minimal, mid-century design maintains human warmth"
+  - "Never uses sharp, aggressive angles without softening counterpoints"
+  - "Never employs purely digital textures — the aesthetic is rooted in physical materials and craftsmanship"
+  - "Never feels exclusive or elite — mid-century design is populist by conviction"
+tags:
+  - warm
+  - organic
+  - optimistic
+  - democratic
+  - retro
+  - natural-materials

@@ -1,0 +1,32 @@
+id: hub-and-spoke
+name: Hub and Spoke Navigation
+category: pattern
+description: >
+  A central screen or dashboard acts as the home base from which users branch out to
+  specialized views, always returning to the hub before navigating elsewhere. The hub
+  provides orientation; the spokes provide focus.
+designRationale: >
+  Complex applications with many distinct functional areas risk disorienting users when
+  they allow direct navigation between every section. Hub-and-spoke forces a mental model
+  where the hub is "home" — always reachable, always familiar. This trades efficiency
+  (an extra click to return) for clarity (you always know where you are relative to the center).
+  It is especially powerful for mobile interfaces where screen space cannot show persistent
+  global navigation.
+aliases:
+  - "home-base navigation"
+  - "radial navigation"
+  - "dashboard pattern"
+useCases:
+  - "Mobile apps with a central dashboard (banking, health, smart home) where each feature is a full-screen spoke"
+  - "Kiosk interfaces where users should always return to a starting state"
+  - "Complex tools where each mode is cognitively distinct and switching context between them would be confusing"
+  - "Settings or admin panels where categories are independent and deeply nested"
+relatedPatterns:
+  - progressive-disclosure
+  - content-first-hierarchy
+tags:
+  - navigation
+  - information-architecture
+  - mobile
+  - orientation
+  - wayfinding

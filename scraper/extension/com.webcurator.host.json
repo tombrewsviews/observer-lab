@@ -1,0 +1,9 @@
+{
+  "name": "com.webcurator.host",
+  "description": "Web Curator Native Messaging Host",
+  "path": "replace_with_app_path",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://EXTENSION_ID_HERE/"
+  ]
+}

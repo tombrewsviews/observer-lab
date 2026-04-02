@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "debug-toolkit": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "debug-toolkit"
+      ]
+    },
+    "ghost-os": {
+      "command": "ghost",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}
